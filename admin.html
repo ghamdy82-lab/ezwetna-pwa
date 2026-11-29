@@ -10,7 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="style.css?v=2.2">
+  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="manifest" href="admin-manifest.json">
+  <meta name="theme-color" content="#0f4c5c">
   <style>
     .auth-overlay {
       position: fixed; inset: 0; background: #0f172a; display: flex; 
@@ -135,7 +137,7 @@
       </button>
     </div>
 
-    <!-- تبويب 1: الحرفيون المعتمدون + شريط بحث فوري -->
+    <!-- تبويب 1: الحرفيون المعتمدون -->
     <div id="workersTab" class="tab-content active">
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
@@ -206,11 +208,33 @@
               <option value="إسكان الشباب">
               <option value="المستقبل">
               <option value="القطامية">
+              <option value="التجمع الخامس - الحي الأول">
+              <option value="التجمع الخامس - الحي الثاني">
+              <option value="التجمع الخامس - الحي الثالث">
+              <option value="التجمع الخامس - الحي الرابع">
+              <option value="التجمع الخامس - الحي الخامس">
+              <option value="التجمع الخامس - النرجس">
+              <option value="التجمع الخامس - الياسمين">
+              <option value="التجمع الخامس - البنفسج">
+              <option value="التجمع الخامس - اللوتس">
+              <option value="التجمع الخامس - الأندلس">
+              <option value="التجمع الثالث - المحلية الأولى">
+              <option value="التجمع الثالث - المحلية الثانية">
+              <option value="التجمع الثالث - المحلية الثالثة">
+              <option value="التجمع الثالث - المحلية الرابعة">
+              <option value="التجمع الثالث - المحلية الخامسة">
+              <option value="التجمع الثالث - المحلية السادسة">
+              <option value="التجمع الثالث - المحلية السابعة">
+              <option value="التجمع الثالث - إسكان الشباب">
+              <option value="التجمع الثالث - المستقبل">
+              <option value="القطامية">
             </datalist>
 
             <input type="text" id="mJob" placeholder="المسمى الوظيفي (مثلاً: حدايد وبويات، كوافيرة) *" required>
             <input type="text" id="mExp" placeholder="سنين الخبرة أو علامة مميزة للعنوان">
           </div>
+
+          <input type="text" id="mLink" placeholder="رابط صفحة فيسبوك / جروب / موقع (اختياري)" dir="ltr" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; font-size:0.85rem;">
           <input type="text" id="mBio" placeholder="نبذة مختصرة تظهر في الكارت (اختياري)" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; font-size:0.85rem;">
           
           <div style="margin-bottom: 10px; background: #fef2f2; border: 1px solid #fecaca; padding: 9px 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px;">
@@ -241,7 +265,7 @@
     <!-- تبويب 3: طلبات الانتظار -->
     <div id="pendingTab" class="tab-content">
       <div class="card-box">
-        <h3 style="margin-top:0; color:var(--primary); font-size:1rem;"><i class="fa-solid fa-user-clock"></i> طلبات التسجيل بانتظار الموافقة</h3>
+        <h3 style="margin-top:0; color:var(--primary); font-size:1rem;"><i class="fa-solid fa-user-clock"></i> طلبات التسجيل والتحديث بانتظار الموافقة</h3>
         <div class="table-container">
           <table>
             <thead>
@@ -249,7 +273,7 @@
                 <th>الاسم</th>
                 <th>القسم / المهنة</th>
                 <th>المنطقة</th>
-                <th>النبذة</th>
+                <th>النبذة والرابط</th>
                 <th>أرقام الهاتف</th>
                 <th>الكارت</th>
                 <th style="text-align: center;">القرار</th>
@@ -330,7 +354,7 @@
       </div>
     </div>
 
-    <!-- تبويب 7: إدارة الأقسام (مع العدد وإمكانية التعديل) -->
+    <!-- تبويب 7: إدارة الأقسام -->
     <div id="categoriesTab" class="tab-content">
       <div class="card-box">
         <h3 style="margin-top:0; color:var(--primary); font-size:1rem;"><i class="fa-solid fa-folder-plus"></i> إضافة قسم جديد</h3>
@@ -367,7 +391,7 @@
 
   </main>
 
-  <!-- نافذة تعديل القسم بدون حذفه -->
+  <!-- نافذة تعديل القسم -->
   <div id="editCategoryModal" class="modal-overlay">
     <div class="modal-box" style="max-width: 420px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -444,6 +468,10 @@
           </div>
         </div>
         <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem; font-weight:700; color:#475569;">رابط فيسبوك / جروب / موقع (اختياري)</label>
+          <input type="text" id="editLink" dir="ltr" placeholder="https://www.facebook.com/..." style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem;">
+        </div>
+        <div style="margin-bottom:10px;">
           <label style="font-size:0.78rem; font-weight:700; color:#475569;">نبذة مختصرة</label>
           <input type="text" id="editBio" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.85rem;">
         </div>
@@ -473,11 +501,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { 
-      getFirestore, collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp, increment 
+      initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+      collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp, increment 
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } 
       from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    
+
     const firebaseConfig = {
       apiKey: "AIzaSyB76NcdVQTSUIYxeBsXh9ojeTMWg9L5mt8",
       authDomain: "azwetna.firebaseapp.com",
@@ -489,7 +518,9 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
     
@@ -501,6 +532,33 @@
     let adminBase64Card = "";
     let editBase64Card = null;
     let cachedApprovedWorkers = [];
+
+    function toEnglishDigits(str) {
+      if (!str) return "";
+      return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+                .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+    }
+
+    function normalizePhone(p) {
+      let d = toEnglishDigits(p || "").replace(/[^0-9]/g, "");
+      if (d.startsWith("0020")) d = d.slice(3);
+      else if (d.startsWith("20") && d.length === 12) d = d.slice(1);
+      return d;
+    }
+
+    function findMatchingApprovedWorker(pendingData) {
+      if (pendingData.isUpdateFor) {
+        const byId = cachedApprovedWorkers.find(w => w.id === pendingData.isUpdateFor);
+        if (byId) return byId;
+      }
+      const p1 = normalizePhone(pendingData.phone);
+      const p2 = normalizePhone(pendingData.phone2);
+      return cachedApprovedWorkers.find(w => {
+        const w1 = normalizePhone(w.phone);
+        const w2 = normalizePhone(w.phone2);
+        return (p1 && (p1 === w1 || p1 === w2)) || (p2 && (p2 === w1 || p2 === w2));
+      }) || null;
+    }
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -555,14 +613,14 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxDim = 750;
+          const maxDim = 500;
           let width = img.width, height = img.height;
           if (width > height) { if (width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; } }
           else { if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; } }
           canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-          callback(canvas.toDataURL('image/jpeg', 0.72));
+          callback(canvas.toDataURL('image/jpeg', 0.55));
         };
         img.src = evt.target.result;
       };
@@ -597,7 +655,6 @@
       try { await loadFeedbackSeparated(); } catch(e) {}
     }
 
-    // تحميل الأقسام مع حساب عدد الحرفيين جوه كل قسم وإمكانية التعديل
     async function loadCategories() {
       const catSelect = document.getElementById('mCategory');
       const editCatSelect = document.getElementById('editCategory');
@@ -669,7 +726,7 @@
     });
 
     function formatWaPhone(phone) {
-      const clean = (phone || "").replace(/[^0-9]/g, '');
+      const clean = toEnglishDigits(phone || "").replace(/[^0-9]/g, '');
       return clean.startsWith('0') ? '2' + clean : (clean.startsWith('20') ? clean : '20' + clean);
     }
 
@@ -762,11 +819,11 @@
         if (confirm(`هذا الحرفي (${name}) لديه إنذار سابق بالفعل.\nهل تريدين إرسال إشعار الحذف النهائي على واتساب وحذفه من المنصة الآن؟`)) {
           const finalMsg = 
 `السلام عليكم يا أسطى ${name}،
-من إدارة منصة (عزوتنا - دليل خدمات الحي).
+من إدارة منصة (عزوتنا - دليل خدمات التجمعات والقطامية).
 
-نأسف لإبلاغك بأنه نظراً لتكرار التقييمات السلبية والشكاوى من أهالي الحي بعد الإنذار السابق، وحفاظاً على ثقة ومصداقية المنصة، تم إيقاف وحذف بياناتك من دليل عزوتنا.
+نأسف لإبلاغك بأنه نظراً لتكرار التقييمات السلبية والشكاوى من أهالي التجمعات والقطامية بعد الإنذار السابق، وحفاظاً على ثقة ومصداقية المنصة، تم إيقاف وحذف بياناتك من دليل عزوتنا.
 
-مع خالص التقدير،
+مع خالص التقدير，
 إدارة منصة عزوتنا`;
           if (waTarget) window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(finalMsg)}`, '_blank');
           await deleteDoc(doc(db, "workers", workerId));
@@ -776,11 +833,11 @@
         }
       } else {
         if (confirm(`هل تريدين توجيه إنذار أول لـ (${name}) عبر واتساب بسبب تقييم سلبي؟`)) {
-          const warnMsg = 
+         const warnMsg = 
 `السلام عليكم يا أسطى ${name}،
-من إدارة منصة (عزوتنا - دليل خدمات الحي) 🤝
+من إدارة منصة (عزوتنا - دليل خدمات التجمعات والقطامية) 🤝
 
-حرصاً منّا على سمعتك الطيبة وثقة أهالي التجمع الثالث فيك، بننبه حضرتك إن وصلنا تقييم سلبي من أحد الجيران بخصوص التعامل الأخير.
+حرصاً منّا على سمعتك الطيبة وثقة أهالي التجمعات والقطامية فيك، بننبه حضرتك إن وصلنا تقييم سلبي من أحد الجيران بخصوص التعامل الأخير.
 ده مجرد تنبيه ودي أول من الإدارة لمراجعة جودة الخدمة والالتزام بالمواعيد والأسعار، لأن تكرار التقييمات السلبية بيؤدي تلقائياً لحذف الحساب من الدليل.
 
 نتمنى لك كل التوفيق والرزق الحلال 🤍
@@ -798,9 +855,9 @@
       const finalPhone = formatWaPhone(phone);
       const message = 
 `السلام عليكم يا أسطى ${name}،
-من إدارة منصة (عزوتنا - دليل خدمات الحي) حابين نطمن على شغلك 🌟
+من إدارة منصة (عزوتنا - دليل خدمات التجمعات والقطامية) حابين نطمن على شغلك 🌟
 
-خلال الفترة اللي فاتت، وفرت لك المنصة تفاعل مباشر من أهالي الحي:
+خلال الفترة اللي فاتت، وفرت لك المنصة تفاعل مباشر من أهالي التجمعات والقطامية:
 📞 مكالمات تليفون: ${calls}
 💬 استفسارات واتساب: ${wa}
 
@@ -836,6 +893,7 @@ https://azwetna.web.app/#feedback
         document.getElementById('editArea').value = data.area || '';
         document.getElementById('editJob').value = data.job || '';
         document.getElementById('editExp').value = data.experience || '';
+        document.getElementById('editLink').value = data.socialLink || '';
         document.getElementById('editBio').value = data.bio || '';
         document.getElementById('editEmergency').checked = Boolean(data.isEmergency);
         document.getElementById('editCardStatus').innerText = (data.cardImage || data.photoUrl) ? "يوجد كارت مرفق حالياً" : "";
@@ -857,13 +915,13 @@ https://azwetna.web.app/#feedback
       const editCatSelect = document.getElementById('editCategory');
       const selectedOpt = editCatSelect.options[editCatSelect.selectedIndex];
       const icon = selectedOpt ? (selectedOpt.getAttribute('data-icon') || '🛠️') : '🛠️';
-      const p2 = document.getElementById('editPhone2').value.trim();
+      const p2 = toEnglishDigits(document.getElementById('editPhone2').value.trim()).replace(/[^0-9]/g, '');
 
       const updateData = {
         name: document.getElementById('editName').value.trim(),
         category: editCatSelect.value,
         avatar: icon,
-        phone: document.getElementById('editPhone').value.trim(),
+        phone: toEnglishDigits(document.getElementById('editPhone').value.trim()).replace(/[^0-9]/g, ''),
         phone1Call: document.getElementById('editP1Call').checked,
         phone1Wa: document.getElementById('editP1Wa').checked,
         phone2: p2,
@@ -872,6 +930,7 @@ https://azwetna.web.app/#feedback
         area: document.getElementById('editArea').value.trim(),
         job: document.getElementById('editJob').value.trim(),
         experience: document.getElementById('editExp').value.trim(),
+        socialLink: document.getElementById('editLink').value.trim(),
         bio: document.getElementById('editBio').value.trim(),
         isEmergency: document.getElementById('editEmergency').checked
       };
@@ -904,19 +963,25 @@ https://azwetna.web.app/#feedback
       noPending.style.display = 'none';
       querySnapshot.forEach((docSnap) => {
         const w = docSnap.data();
+        const existingMatch = findMatchingApprovedWorker(w);
+        const updateBadge = existingMatch
+          ? `<br><span style="background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; padding:2px 7px; border-radius:10px; font-size:0.7rem; font-weight:bold;">🔄 تحديث لـ: ${existingMatch.name}</span>`
+          : '';
         const emgTag = w.isEmergency ? `<span style="background:#fef2f2; color:#dc2626; padding:2px 6px; border-radius:10px; font-size:0.7rem; font-weight:bold;">🚨 طوارئ</span>` : '';
         const phonesText = w.phone2 ? `${w.phone}<br><small>بديل: ${w.phone2}</small>` : w.phone;
+        const linkHtml = w.socialLink ? `<br><a href="${w.socialLink.startsWith('http') ? w.socialLink : 'https://' + w.socialLink}" target="_blank" style="color:#0284c7; font-weight:bold; font-size:0.75rem;">🔗 فتح الرابط</a>` : '';
         const hasCard = (w.cardImage || w.photoUrl) ? `🪪 نعم` : `—`;
+        const approveBtnLabel = existingMatch ? 'تحديث الكارت' : 'موافقة';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${w.name}</strong></td>
+          <td><strong>${w.name}</strong>${updateBadge}</td>
           <td><span class="badge-job">${w.job}</span> ${emgTag}</td>
           <td>${w.area}</td>
-          <td style="font-size:0.82rem; color:#64748b;">${w.bio || '—'}</td>
+          <td style="font-size:0.82rem; color:#64748b;">${w.bio || '—'}${linkHtml}</td>
           <td dir="ltr" style="text-align:right;">${phonesText}</td>
           <td>${hasCard}</td>
-          <td style="text-align:center;">
-            <button class="btn-approve" onclick="approveWorker('${docSnap.id}')">موافقة</button>
+          <td style="text-align:center; white-space:nowrap;">
+            <button class="btn-approve" onclick="approveWorker('${docSnap.id}')">${approveBtnLabel}</button>
             <button class="btn-reject" onclick="deleteWorker('${docSnap.id}')">رفض</button>
           </td>
         `;
@@ -1051,12 +1116,47 @@ https://azwetna.web.app/#feedback
       loadFeedbackSeparated();
     };
 
+    // دمج ذكي: لو الحرفي مسجل مسبقاً يحدث نفس الكارت ويمسح طلب التكرار، ولو جديد ينشره
     window.approveWorker = async function(id) {
-      await updateDoc(doc(db, "workers", id), { status: "approved" });
-      alert("✓ تم اعتماد الحرفي بنجاح ونشره في الدليل!");
-      await loadPending();
-      await loadWorkers();
-      await loadCategories();
+      try {
+        const pendingRef = doc(db, "workers", id);
+        const pendingSnap = await getDoc(pendingRef);
+        if (!pendingSnap.exists()) return;
+        const pData = pendingSnap.data();
+
+        const existingMatch = findMatchingApprovedWorker(pData);
+        if (existingMatch) {
+          await updateDoc(doc(db, "workers", existingMatch.id), {
+            name: pData.name || existingMatch.name,
+            category: pData.category || existingMatch.category,
+            job: pData.job || existingMatch.job,
+            experience: pData.experience || existingMatch.experience || "",
+            phone: pData.phone || existingMatch.phone,
+            phone1Call: pData.phone1Call !== undefined ? pData.phone1Call : true,
+            phone1Wa: pData.phone1Wa !== undefined ? pData.phone1Wa : true,
+            phone2: pData.phone2 || existingMatch.phone2 || "",
+            phone2Call: pData.phone2 ? Boolean(pData.phone2Call) : Boolean(existingMatch.phone2Call),
+            phone2Wa: pData.phone2 ? Boolean(pData.phone2Wa) : Boolean(existingMatch.phone2Wa),
+            area: pData.area || existingMatch.area,
+            bio: pData.bio || existingMatch.bio || "",
+            socialLink: pData.socialLink || existingMatch.socialLink || "",
+            cardImage: pData.cardImage || existingMatch.cardImage || "",
+            avatar: pData.avatar || existingMatch.avatar || "🛠️",
+            isEmergency: pData.isEmergency !== undefined ? pData.isEmergency : Boolean(existingMatch.isEmergency)
+          });
+          await deleteDoc(pendingRef);
+          alert(`✓ تم تحديث كارت (${existingMatch.name}) بالبيانات الجديدة بدون تكرار!`);
+        } else {
+          await updateDoc(pendingRef, { status: "approved" });
+          alert("✓ تم اعتماد الحرفي بنجاح ونشره في الدليل!");
+        }
+
+        await loadWorkers();
+        await loadPending();
+        await loadCategories();
+      } catch (err) {
+        alert("حدث خطأ أثناء الاعتماد: " + err.message);
+      }
     };
 
     window.deleteWorker = async function(id) {
@@ -1128,15 +1228,16 @@ https://azwetna.web.app/#feedback
       const icon = selectedOpt.getAttribute('data-icon') || '🛠️';
       const name = document.getElementById('mName').value.trim();
       const category = catSelect.value;
-      const phone = document.getElementById('mPhone').value.trim();
+      const phone = toEnglishDigits(document.getElementById('mPhone').value.trim()).replace(/[^0-9]/g, '');
       const phone1Call = document.getElementById('mP1Call').checked;
       const phone1Wa = document.getElementById('mP1Wa').checked;
-      const phone2 = document.getElementById('mPhone2').value.trim();
+      const phone2 = toEnglishDigits(document.getElementById('mPhone2').value.trim()).replace(/[^0-9]/g, '');
       const phone2Call = phone2 ? document.getElementById('mP2Call').checked : false;
       const phone2Wa = phone2 ? document.getElementById('mP2Wa').checked : false;
       const area = document.getElementById('mArea').value.trim();
       const job = document.getElementById('mJob').value.trim();
       const experience = document.getElementById('mExp').value.trim();
+      const socialLink = document.getElementById('mLink').value.trim();
       const bio = document.getElementById('mBio').value.trim();
       const isEmergency = document.getElementById('mEmergency').checked;
 
@@ -1145,7 +1246,7 @@ https://azwetna.web.app/#feedback
           name, category,
           phone, phone1Call, phone1Wa,
           phone2, phone2Call, phone2Wa,
-          area, job, experience, bio,
+          area, job, experience, socialLink, bio,
           isEmergency: isEmergency,
           warningsCount: 0,
           cardImage: adminBase64Card || "",

@@ -1,26 +1,25 @@
-<!-- 
-  منصة عَزْوَتْنَا - دليل خدمات وأهالي التجمع الثالث
-  تطوير: م. تغريد حمدي (CodeCraft Egypt) © 2026
--->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="author" content="Taghreed Hamdy - CodeCraft Egypt">
-  <title>عَزْوَتْنَا | دليل خدمات وأهالي التجمع الثالث</title>
+  <title>عَزْوَتْنَا | دليل خدمات وأهالي التجمعات والقطامية</title>
 
-  <meta name="description" content="دليل خدمات وأهالي التجمع الثالث - تواصل مع أمهر الحرفيين ومقدمي الخدمات الموثوقين في منطقتك مباشرة بدون وسيط.">
+  <meta name="description" content="دليل خدمات وأهالي التجمع الخامس والتجمع الثالث والقطامية - تواصل مع أمهر الحرفيين ومقدمي الخدمات الموثوقين في منطقتك مباشرة بدون وسيط.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://azwetna.web.app/">
-  <meta property="og:title" content="منصة عَزْوَتْنَا | دليل خدمات وأهالي التجمع الثالث">
-  <meta property="og:description" content="تواصل مع أمهر الصنايعية ومقدمي الخدمات الموثوقين في التجمع الثالث مباشرة بتقييمات الجيران الحقيقية وبدون وسيط.">
+  <meta property="og:title" content="منصة عَزْوَتْنَا | دليل خدمات التجمعات والقطامية">
+  <meta property="og:description" content="تواصل مع أمهر الصنايعية ومقدمي الخدمات الموثوقين في التجمع الخامس والتجمع الثالث والقطامية مباشرة بتقييمات الجيران الحقيقية وبدون وسيط.">
   <meta property="og:image" content="https://azwetna.web.app/icons/logo.png.png">
   <meta name="theme-color" content="#0f4c5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="عَزْوَتْنَا">
+  <link rel="apple-touch-icon" href="icons/logo.png.png">
 
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=2.2">
+  <link rel="stylesheet" href="style.css?v=4.0">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -31,7 +30,7 @@
         <img src="icons/logo.png.png" alt="لوجو عزوتنا" class="brand-logo">
         <div>
           <h1 class="brand-title">عَزْوَتْنَا</h1>
-          <span class="brand-sub">دليل خدمات الحي</span>
+          <span class="brand-sub">دليل خدمات التجمعات والقطامية</span>
         </div>
       </a>
       
@@ -46,54 +45,50 @@
       </div>
     </div>
     
-    <!-- شريط تنويه مختصر في سطر واحد -->
+    <!-- شريط التنويه يظهر كاملاً -->
     <div class="disclaimer-banner">
       <i class="fa-solid fa-shield-cat" style="margin-left: 3px;"></i>
-      <strong>تنويه:</strong> "عَزْوَتْنَا" دليل مجاني لتسهيل التواصل المباشر بين الجيران والحرفيين دون مسؤولية فنية أو قانونية.
+      <strong>تنويه:</strong> "عَزْوَتْنَا" دليل مجاني لتسهيل التواصل المباشر بين الجيران والحرفيين في التجمعات والقطامية دون مسؤولية فنية أو قانونية.
     </div>
 
     <div id="searchDropdownBar" class="search-dropdown-bar">
       <div class="search-input-box">
         <i class="fa-solid fa-magnifying-glass" style="color: #64748b; margin-left: 6px;"></i>
-        <input type="search" id="searchInput" placeholder="ابحث بالاسم، المهنة، القسم، أو المحلية..." autocomplete="off">
+        <input type="search" id="searchInput" placeholder="ابحث بالاسم، المهنة، أو المنطقة (النرجس، المحلية الأولى)..." autocomplete="off">
       </div>
       <button type="button" id="closeSearchBtn" class="search-close-btn" title="إغلاق البحث">✕</button>
     </div>
   </header>
 
   <main>
-    <!-- يظهر فقط لو الجار لسه مسجلش عنوانه، ويختفي تماماً بعد التسجيل لتوفير المساحة -->
     <div id="addressPromptBanner" class="address-prompt-banner">
       <div style="line-height: 1.4;">
-        📍 <strong>عاوز يظهرلك الأقرب لبيتك الأول؟</strong> سجّل محليتك من هنا.
+        📍 <strong>عاوز يظهرلك الأقرب لبيتك الأول؟</strong> سجّل منطقتك في التجمع أو القطامية من هنا.
       </div>
       <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
         <button type="button" id="openAddressSetupBtn" style="background: var(--primary); color: #fff; border: none; padding: 5px 11px; border-radius: 16px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
           تحديد منطقتي
         </button>
-        <button type="button" id="dismissAddressPromptBtn" style="background: none; border: none; color: #0369a1; font-size: 0.95rem; cursor: pointer; padding: 2px 4px;">✕</button>
+        <button type="button" id="dismissAddressPromptBtn" style="background: none; border: none; color: #0f4c5c; font-size: 0.95rem; cursor: pointer; padding: 2px 4px;">✕</button>
       </div>
     </div>
 
-    <!-- شريط التذكير الذكي لتقييم آخر حرفي تم التواصل معه -->
     <div id="smartReviewBanner" class="smart-review-banner">
       <div style="font-size: 0.8rem; color: #78350f; line-height: 1.4;">
         🤝 تواصلت مع <strong id="smartReviewWorkerName"></strong>؟ فيد جيرانك وقيّم تجربتك!
       </div>
       <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-        <button type="button" id="smartReviewBtn" style="background: #d97706; color: #fff; border: none; padding: 5px 11px; border-radius: 18px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+        <button type="button" id="smartReviewBtn" style="background: var(--accent); color: #fff; border: none; padding: 5px 11px; border-radius: 18px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
           ⭐ قيّمه الآن
         </button>
         <button type="button" id="dismissSmartReviewBtn" style="background: none; border: none; color: #92400e; font-size: 1rem; cursor: pointer; padding: 2px 6px;">✕</button>
       </div>
     </div>
 
-    <!-- شريط الفلاتر السريعة + زرار شبكة كل الأقسام -->
     <div class="categories-bar-wrapper" id="categoriesBar">
       <button class="cat-pill active" data-cat="all">الكل</button>
     </div>
 
-    <!-- سطر يوضح القسم المفتوح حالياً وعدد الحرفيين فيه -->
     <div id="activeCategoryHeader" class="active-cat-header">
       <span id="activeCatTitleText">📋 جميع التخصصات</span>
       <span id="activeCatCountText" style="color: #64748b; font-size: 0.75rem;"></span>
@@ -105,21 +100,68 @@
       </div>
     </div>
 
-    <!-- زرار عرض المزيد (للتحميل الخفيف 12 كارت في المرة) -->
     <div id="loadMoreContainer" class="load-more-container" style="display: none;">
       <button type="button" id="loadMoreBtn" class="load-more-btn">عرض باقي الحرفيين 👇</button>
     </div>
   </main>
 
-  <footer class="official-footer">
-    <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمع الثالث والقطامية</p>
-    <p class="copyright-owner">
-      جميع الحقوق محفوظة لـ: 
-      <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" style="color:var(--accent); text-decoration:none; font-weight:700;">
-        <i class="fa-brands fa-facebook"></i> Taghreed Hamdy (CodeCraft Egypt)
-      </a>
-    </p>
-  </footer>
+  <!-- الفوتر الاحترافي الموجي بنفس لون التطبيق -->
+  <div class="wave-footer-wrapper">
+    <svg class="footer-wave-svg" viewBox="0 0 1440 48" preserveAspectRatio="none">
+      <path d="M0,32 C360,0 1080,48 1440,16 L1440,48 L0,48 Z"></path>
+    </svg>
+
+    <footer class="official-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>
+            <img src="icons/logo.png.png" alt="عزوتنا" style="width:26px; height:26px; border-radius:7px; background:#fff; padding:1px;">
+            منصة عَزْوَتْنَا
+          </h4>
+          <p>
+            دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل الحرفيين ومقدمي الخدمات الموثوقين مباشرة بدون وسيط.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>روابط سريعة</h4>
+          <ul class="footer-links-list">
+            <li><button type="button" onclick="document.getElementById('navCatsBtn').click()"><i class="fa-solid fa-table-cells-large"></i> تصفح جميع الأقسام</button></li>
+            <li><a href="register.html"><i class="fa-solid fa-user-plus"></i> سجّل نشاطك أو مهنتك مجاناً</a></li>
+            <li><button type="button" onclick="document.getElementById('openPlatformReviewsBtn').click()"><i class="fa-solid fa-star"></i> آراء وتقييمات الجيران</button></li>
+            <li><button type="button" onclick="document.getElementById('openSugModalBtn').click()"><i class="fa-solid fa-envelope"></i> إرسال مقترح أو شكوى</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <div class="dev-signature-card" dir="ltr" style="text-align: left;">
+            <h4 style="font-size:0.86rem; margin-bottom:4px; justify-content: flex-start;">
+              <i class="fa-solid fa-code" style="color:#FFD166;"></i> Design &amp; Development
+            </h4>
+            <p style="font-size:0.75rem; color:#e2f1f3; line-height: 1.55;">
+              Designed &amp; Developed by <strong style="color:#ffffff;">Eng. Taghreed Hamdy</strong> — Founder of <span style="color:#FFD166; font-weight:800;">CodeCraft Egypt</span> (Web &amp; UI/UX Solutions).
+            </p>
+            
+            <div class="dev-social-row">
+              <a href="https://wa.me/201080982618?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%AA%D8%BA%D8%B1%D9%8A%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7)%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp: 01080982618" aria-label="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook Page" aria-label="Facebook">
+                <i class="fa-brands fa-facebook-f"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn Profile" aria-label="LinkedIn">
+                <i class="fa-brands fa-linkedin-in"></i>
+              </a>
+              <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub Portfolio" aria-label="GitHub">
+                <i class="fa-brands fa-github"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | CodeCraft Egypt</p>
+    </footer>
+  </div>
 
   <!-- الزرار العائم لتقييم المنصة أو إرسال مقترح/شكوى -->
   <button type="button" id="openSugModalBtn" style="position: fixed; background-color: var(--accent); color: white; padding: 9px 16px; border-radius: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); font-weight: bold; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.82rem;">
@@ -127,17 +169,17 @@
   </button>
 
   <!-- نافذة شبكة كل الأقسام (Grid Modal) -->
-  <div id="allCategoriesModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px; backdrop-filter: blur(4px);">
-    <div style="background: #fff; width: 100%; max-width: 520px; border-radius: 20px; padding: 20px; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.25);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3 id="allCatsModalTitle" style="margin: 0; color: var(--primary); font-size: 1.05rem;">⊞ جميع أقسام الدليل</h3>
+  <div id="allCategoriesModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 12px; backdrop-filter: blur(4px);">
+    <div style="background: #fff; width: 100%; max-width: 480px; border-radius: 20px; padding: 16px; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.25);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 id="allCatsModalTitle" style="margin: 0; color: var(--primary); font-size: 1rem;">⊞ جميع أقسام الدليل</h3>
         <button type="button" onclick="document.getElementById('allCategoriesModal').style.display='none'" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; color: #475569;">✕</button>
       </div>
       <div id="allCategoriesGrid" class="cat-grid-container"></div>
     </div>
   </div>
 
-  <!-- نافذة اختيار الرقم عند وجود رقمين للحرفي (اتصال أو واتساب) -->
+  <!-- نافذة اختيار الرقم عند وجود رقمين للحرفي -->
   <div id="contactChooserModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px; backdrop-filter: blur(3px);">
     <div style="background: #fff; width: 100%; max-width: 360px; border-radius: 18px; padding: 20px; text-align: center; position: relative;">
       <button type="button" onclick="document.getElementById('contactChooserModal').style.display='none'" style="position: absolute; top: 14px; left: 14px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; cursor: pointer; color: #475569;">✕</button>
@@ -175,7 +217,7 @@
     </div>
   </div>
 
-  <!-- نافذة تقييم المنصة (مفصولة عن المقترحات والشكاوى) -->
+  <!-- نافذة تقييم المنصة -->
   <div id="sugModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
     <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 22px; position: relative;">
       <button type="button" id="closeSugModalBtn" style="position: absolute; top: 16px; left: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
@@ -212,7 +254,7 @@
     <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 22px; position: relative;">
       <button type="button" onclick="document.getElementById('ratingModal').style.display='none'" style="position: absolute; top: 16px; left: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
       <h3 id="ratingWorkerTitle" style="margin: 0 0 4px; color: var(--primary); font-size: 1.05rem;">تقييم مقدم الخدمة</h3>
-      <p style="margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted);">تقييمك الأمين بيساعد جيرانك في التجمع يختاروا صح ❤️</p>
+      <p style="margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted);">تقييمك الأمين بيساعد جيرانك في التجمعات يختاروا صح ❤️</p>
       <form id="submitRatingForm">
         <input type="hidden" id="rateWorkerId">
         <div style="margin-bottom: 10px;">
@@ -261,7 +303,7 @@
     </div>
   </div>
 
-  <!-- شريط التنقل السفلي -->
+  <!-- شريط التنقل السفلي / الجانبي (الأقسام نزل هنا في النص بشكل بارز) -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="nav-item" id="navSearchBtn" aria-label="بحث">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -269,6 +311,26 @@
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
       <span>بحث</span>
+    </button>
+
+    <button class="nav-item" id="navJoinBtn" aria-label="انضم كحرفي">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="8.5" cy="7" r="4"></circle>
+        <line x1="20" y1="8" x2="20" y2="14"></line>
+        <line x1="23" y1="11" x2="17" y2="11"></line>
+      </svg>
+      <span>انضمام</span>
+    </button>
+
+    <button class="nav-item nav-cats-highlight" id="navCatsBtn" aria-label="جميع الأقسام">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+      </svg>
+      <span>الأقسام</span>
     </button>
 
     <button class="nav-item" id="navShareBtn" aria-label="مشاركة">
@@ -282,25 +344,15 @@
       <span>مشاركة</span>
     </button>
 
-    <button class="nav-item" id="navJoinBtn" aria-label="انضم كحرفي">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-        <circle cx="8.5" cy="7" r="4"></circle>
-        <line x1="20" y1="8" x2="20" y2="14"></line>
-        <line x1="23" y1="11" x2="17" y2="11"></line>
-      </svg>
-      <span>انضمام</span>
-    </button>
-
     <button class="nav-item profile-nav-btn" id="navProfileBtn" aria-label="حسابي">
-      <div id="navAvatarContainer" style="width: 32px; height: 32px; flex-shrink: 0; margin-bottom: 2px; border-radius: 50%; overflow: hidden; border: 2px solid transparent; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center;">
+      <div id="navAvatarContainer" style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; overflow: hidden; border: 2px solid transparent; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center;">
         <img id="navUserAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" alt="">
       </div>
       <span>حسابي</span>
     </button>
   </nav>
 
-  <!-- بوب-أب حسابي (يعرض كارت شيك بعد الحفظ مع أزرار تعديل ومسح) -->
+  <!-- بوب-أب حسابي -->
   <div class="profile-modal-overlay" id="profileModalOverlay">
     <div class="profile-modal-content">
       <div class="modal-drag-handle"></div>
@@ -317,7 +369,6 @@
           </button>
         </div>
 
-        <!-- 1. وضع العرض الشيك بعد حفظ البيانات -->
         <div id="profileSavedView" style="display: none;">
           <div class="saved-profile-card">
             <div class="saved-profile-item">
@@ -328,7 +379,7 @@
               <span>📞</span>
               <div><strong>رقم الواتساب:</strong> <span id="displaySavedPhone" dir="ltr"></span></div>
             </div>
-            <p style="margin: 8px 0 0; font-size: 0.74rem; color: #0369a1;">✨ الدليل يرتب لك الحرفيين تلقائياً من الأقرب لمنطقتك.</p>
+            <p style="margin: 8px 0 0; font-size: 0.74rem; color: var(--primary);">✨ الدليل يرتب لك الحرفيين تلقائياً من الأقرب لمنطقتك.</p>
           </div>
           <div class="saved-profile-actions">
             <button type="button" class="btn-edit-profile" id="editSavedProfileBtn">✏️ تعديل البيانات</button>
@@ -336,23 +387,32 @@
           </div>
         </div>
 
-        <!-- 2. وضع الفورم (يظهر فقط لو مفيش بيانات أو عند الضغط على تعديل) -->
         <div id="profileFormView">
-          <p class="modal-hint">سجّل محليتك ومنطقتك عشان الدليل يرتبلك الحرفيين والمحلات الأقرب لبيتك الأول!</p>
+          <p class="modal-hint">سجّل منطقتك في التجمع الخامس أو الثالث أو القطامية عشان الدليل يرتبلك الحرفيين والمحلات الأقرب لبيتك الأول!</p>
           
           <div class="input-group">
-            <label for="userSavedAddress">محليتك ومنطقتك في التجمع الثالث / القطامية:</label>
-            <input type="text" id="userSavedAddress" list="settlementZonesList" placeholder="مثال: المحلية الأولى - منطقة رابعة">
+            <label for="userSavedAddress">منطقتك في التجمعات / القطامية:</label>
+            <input type="text" id="userSavedAddress" list="settlementZonesList" placeholder="مثال: النرجس، الحي الأول، المحلية الأولى...">
             <datalist id="settlementZonesList">
-              <option value="المحلية الأولى">
-              <option value="المحلية الثانية">
-              <option value="المحلية الثالثة">
-              <option value="المحلية الرابعة">
-              <option value="المحلية الخامسة">
-              <option value="المحلية السادسة">
-              <option value="المحلية السابعة">
-              <option value="إسكان الشباب">
-              <option value="المستقبل">
+              <option value="التجمع الخامس - الحي الأول">
+              <option value="التجمع الخامس - الحي الثاني">
+              <option value="التجمع الخامس - الحي الثالث">
+              <option value="التجمع الخامس - الحي الرابع">
+              <option value="التجمع الخامس - الحي الخامس">
+              <option value="التجمع الخامس - النرجس">
+              <option value="التجمع الخامس - الياسمين">
+              <option value="التجمع الخامس - البنفسج">
+              <option value="التجمع الخامس - اللوتس">
+              <option value="التجمع الخامس - الأندلس">
+              <option value="التجمع الثالث - المحلية الأولى">
+              <option value="التجمع الثالث - المحلية الثانية">
+              <option value="التجمع الثالث - المحلية الثالثة">
+              <option value="التجمع الثالث - المحلية الرابعة">
+              <option value="التجمع الثالث - المحلية الخامسة">
+              <option value="التجمع الثالث - المحلية السادسة">
+              <option value="التجمع الثالث - المحلية السابعة">
+              <option value="التجمع الثالث - إسكان الشباب">
+              <option value="التجمع الثالث - المستقبل">
               <option value="القطامية">
             </datalist>
           </div>
@@ -373,6 +433,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=2.2"></script>
+  <script type="module" src="app.js?v=4.2"></script>
 </body>
 </html>

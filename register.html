@@ -1,13 +1,8 @@
-<!-- 
-  منصة عَزْوَتْنَا - صفحة انضمام مقدمي الخدمات (v2.2)
-  تطوير وملكية فكرية: م. تغريد حمدي (Taghreed Hamdy - CodeCraft Egypt) © 2026
--->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="author" content="Taghreed Hamdy - CodeCraft Egypt">
   <title>انضم لمنظومة عزوتنا | تسجيل مقدم خدمة</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,19 +10,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="style.css?v=2.2">
+  <link rel="stylesheet" href="style.css?v=4.0">
+  <meta name="theme-color" content="#0f4c5c">
+  <style>
+    /* إلغاء المسافة السفلية بتاعة شريط التنقل وإظهار الفوتر بالكامل في صفحة التسجيل */
+    html, body { padding-bottom: 0 !important; }
+    .official-footer { padding-bottom: 24px !important; }
+    @media (min-width: 992px) {
+      .footer-grid { padding-left: 0 !important; }
+    }
+  </style>
 </head>
 <body>
 
   <header class="app-header">
     <div class="header-container">
-      <div class="brand">
+      <a href="index.html" class="brand">
         <img src="icons/logo.png.png" alt="لوجو عزوتنا" class="brand-logo">
         <div>
           <h1 class="brand-title">عَزْوَتْنَا</h1>
-          <span class="brand-sub">دليل الحي والمجتمع المحلي</span>
+          <span class="brand-sub">دليل خدمات التجمعات والقطامية</span>
         </div>
-      </div>
+      </a>
       <a href="index.html" class="back-link">
         <i class="fa-solid fa-arrow-right"></i> رجوع للدليل
       </a>
@@ -39,10 +43,10 @@
     <div class="form-card">
       <div style="text-align: center; margin-bottom: 14px;">
         <h2 style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.2rem; color: #0f4c5c; margin: 0 0 4px 0;">
-          <span>🤝</span> انضم لعزوتنا في التجمع والقطامية
+          <span>🤝</span> انضم لعزوتنا في التجمعات والقطامية
         </h2>
         <p style="font-size: 0.82rem; color: #64748b; margin: 0;">
-          سجّل بياناتك علشان جيرانك القريبين منك يوصلولك مباشرة بدون وسيط.
+          سجّل بياناتك علشان جيرانك في التجمع الخامس والثالث والقطامية يوصلولك مباشرة بدون وسيط.
         </p>
       </div>
 
@@ -96,18 +100,28 @@
 
         <div class="form-row-double">
           <div class="form-group">
-            <label>محليتك ومنطقتك *</label>
-            <input type="text" id="workerArea" list="zonesDatalist" placeholder="مثلاً: المحلية الأولى - منطقة رابعة" required>
+            <label>منطقتك في التجمعات / القطامية *</label>
+            <input type="text" id="workerArea" list="zonesDatalist" placeholder="مثلاً: النرجس، الحي الأول، المحلية الأولى..." required>
             <datalist id="zonesDatalist">
-              <option value="المحلية الأولى">
-              <option value="المحلية الثانية">
-              <option value="المحلية الثالثة">
-              <option value="المحلية الرابعة">
-              <option value="المحلية الخامسة">
-              <option value="المحلية السادسة">
-              <option value="المحلية السابعة">
-              <option value="إسكان الشباب">
-              <option value="المستقبل">
+              <option value="التجمع الخامس - الحي الأول">
+              <option value="التجمع الخامس - الحي الثاني">
+              <option value="التجمع الخامس - الحي الثالث">
+              <option value="التجمع الخامس - الحي الرابع">
+              <option value="التجمع الخامس - الحي الخامس">
+              <option value="التجمع الخامس - النرجس">
+              <option value="التجمع الخامس - الياسمين">
+              <option value="التجمع الخامس - البنفسج">
+              <option value="التجمع الخامس - اللوتس">
+              <option value="التجمع الخامس - الأندلس">
+              <option value="التجمع الثالث - المحلية الأولى">
+              <option value="التجمع الثالث - المحلية الثانية">
+              <option value="التجمع الثالث - المحلية الثالثة">
+              <option value="التجمع الثالث - المحلية الرابعة">
+              <option value="التجمع الثالث - المحلية الخامسة">
+              <option value="التجمع الثالث - المحلية السادسة">
+              <option value="التجمع الثالث - المحلية السابعة">
+              <option value="التجمع الثالث - إسكان الشباب">
+              <option value="التجمع الثالث - المستقبل">
               <option value="القطامية">
             </datalist>
           </div>
@@ -116,6 +130,11 @@
             <label>سنين الخبرة (أو علامة مميزة للعنوان)</label>
             <input type="text" id="workerExp" placeholder="مثلاً: 10 سنين / بجوار سنتر الحجاز">
           </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>أي رابط لشغلك أو صفحتك (موقع، فيسبوك، انستجرام، تيك توك، يوتيوب... اختياري)</label>
+          <input type="text" id="workerLink" placeholder="https://... انسخ أي رابط يعرض شغلك أو حسابك هنا" dir="ltr">
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
@@ -152,19 +171,67 @@
 
   </main>
 
-  <footer class="official-footer">
-    <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي وخدمات التجمع الثالث</p>
-    <p class="copyright-owner">
-      جميع حقوق التطوير والبرمجة محفوظة لـ: 
-      <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" style="color:var(--accent); text-decoration:none; font-weight:700;">
-        <i class="fa-brands fa-facebook"></i> Taghreed Hamdy (CodeCraft Egypt)
-      </a>
-    </p>
-  </footer>
+  <!-- الفوتر الاحترافي الموجي بنفس لون التطبيق -->
+  <div class="wave-footer-wrapper">
+    <svg class="footer-wave-svg" viewBox="0 0 1440 48" preserveAspectRatio="none">
+      <path d="M0,32 C360,0 1080,48 1440,16 L1440,48 L0,48 Z"></path>
+    </svg>
+
+    <footer class="official-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>
+            <img src="icons/logo.png.png" alt="عزوتنا" style="width:26px; height:26px; border-radius:7px; background:#fff; padding:1px;">
+            منصة عَزْوَتْنَا
+          </h4>
+          <p>
+            دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل الحرفيين ومقدمي الخدمات الموثوقين مباشرة بدون وسيط.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>روابط سريعة</h4>
+          <ul class="footer-links-list">
+            <li><a href="index.html"><i class="fa-solid fa-table-cells-large"></i> تصفح الدليل والأقسام</a></li>
+            <li><a href="register.html"><i class="fa-solid fa-user-plus"></i> سجّل نشاطك أو مهنتك مجاناً</a></li>
+            <li><a href="index.html#feedback"><i class="fa-solid fa-star"></i> قيّم المنصة أو أرسل مقترحاً</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <div class="dev-signature-card" dir="ltr" style="text-align: left;">
+            <h4 style="font-size:0.86rem; margin-bottom:4px; justify-content: flex-start;">
+              <i class="fa-solid fa-code" style="color:#FFD166;"></i> Design &amp; Development
+            </h4>
+            <p style="font-size:0.75rem; color:#e2f1f3; line-height: 1.55;">
+              Designed &amp; Developed by <strong style="color:#ffffff;">Eng. Taghreed Hamdy</strong> — Founder of <span style="color:#FFD166; font-weight:800;">CodeCraft Egypt</span> (Web &amp; UI/UX Solutions).
+            </p>
+            
+            <div class="dev-social-row">
+              <a href="https://wa.me/201080982618?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%AA%D8%BA%D8%B1%D9%8A%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7)%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp: 01080982618" aria-label="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook Page" aria-label="Facebook">
+                <i class="fa-brands fa-facebook-f"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn Profile" aria-label="LinkedIn">
+                <i class="fa-brands fa-linkedin-in"></i>
+              </a>
+              <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub Portfolio" aria-label="GitHub">
+                <i class="fa-brands fa-github"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | CodeCraft Egypt</p>
+    </footer>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const TELEGRAM_BOT_TOKEN = "9241445474:AAH8uKYRudHx9JhWGgoC8gTMIghtk0bu2rk";
     const TELEGRAM_CHAT_ID = "9127937709";
@@ -177,6 +244,19 @@
           body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
         });
       } catch (e) {}
+    }
+
+    function toEnglishDigits(str) {
+      if (!str) return "";
+      return str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+                .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+    }
+
+    function normalizePhoneForMatch(p) {
+      let d = toEnglishDigits(p || "").replace(/[^0-9]/g, "");
+      if (d.startsWith("0020")) d = d.slice(3);
+      else if (d.startsWith("20") && d.length === 12) d = d.slice(1);
+      return d;
     }
 
     const firebaseConfig = {
@@ -248,14 +328,14 @@
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement('canvas');
-            const maxDim = 750;
+            const maxDim = 500;
             let width = img.width, height = img.height;
             if (width > height) { if (width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; } }
             else { if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; } }
             canvas.width = width; canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            base64Card = canvas.toDataURL('image/jpeg', 0.72);
+            base64Card = canvas.toDataURL('image/jpeg', 0.55);
             if (uploadStatusText) {
               uploadStatusText.textContent = "✓ تم إرفاق الكارت";
               uploadStatusText.style.color = "#16a34a";
@@ -275,8 +355,8 @@
         if (isSubmitting) return;
 
         const name = document.getElementById('workerName').value.trim();
-        const cleanPhone = document.getElementById('workerPhone').value.trim().replace(/[^0-9]/g, '');
-        const cleanPhone2 = document.getElementById('workerPhone2').value.trim().replace(/[^0-9]/g, '');
+        const cleanPhone = toEnglishDigits(document.getElementById('workerPhone').value.trim()).replace(/[^0-9]/g, '');
+        const cleanPhone2 = toEnglishDigits(document.getElementById('workerPhone2').value.trim()).replace(/[^0-9]/g, '');
 
         if (cleanPhone.length < 8) {
           alert('برجاء كتابة رقم هاتف أساسي صحيح');
@@ -306,6 +386,7 @@
         const exp = document.getElementById('workerExp').value.trim();
         const area = document.getElementById('workerArea').value.trim();
         const bio = document.getElementById('workerBio').value.trim();
+        const socialLink = document.getElementById('workerLink') ? document.getElementById('workerLink').value.trim() : "";
         const isEmergency = document.getElementById('workerEmergency').checked;
 
         const phone1Call = document.getElementById('p1CallCheck').checked;
@@ -314,6 +395,25 @@
         const phone2Wa = cleanPhone2 ? document.getElementById('p2WaCheck').checked : false;
 
         try {
+          const targetP1 = normalizePhoneForMatch(cleanPhone);
+          const targetP2 = normalizePhoneForMatch(cleanPhone2);
+          let existingDoc = null;
+
+          try {
+            const approvedSnap = await getDocs(query(collection(db, "workers"), where("status", "==", "approved")));
+            approvedSnap.forEach((docSnap) => {
+              const w = docSnap.data();
+              const wP1 = normalizePhoneForMatch(w.phone);
+              const wP2 = normalizePhoneForMatch(w.phone2);
+              if (
+                (targetP1 && (targetP1 === wP1 || targetP1 === wP2)) ||
+                (targetP2 && (targetP2 === wP1 || targetP2 === wP2))
+              ) {
+                existingDoc = { id: docSnap.id, ...w };
+              }
+            });
+          } catch (readErr) {}
+
           await addDoc(collection(db, "workers"), {
             name: name,
             category: categoryId,
@@ -327,9 +427,11 @@
             phone2Wa: phone2Wa,
             area: area,
             bio: bio,
+            socialLink: socialLink || "",
             cardImage: base64Card || "",
             avatar: icon,
             isEmergency: isEmergency,
+            isUpdateFor: existingDoc ? existingDoc.id : "",
             warningsCount: 0,
             status: "pending",
             rating: 5.0,
@@ -340,13 +442,21 @@
           });
 
           const phone2Alert = cleanPhone2 ? `\n📞 تليفون 2: ${cleanPhone2}` : "";
+          const linkAlert = socialLink ? `\n🔗 الرابط: ${socialLink}` : "";
           const cardAlert = base64Card ? `\n🪪 مرفق صورة كارت الشغل` : "";
-          await sendTelegramAlert(`🚨 طلب تسجيل حرفي جديد في عزوتنا!\n👤 الاسم: ${name}\n🛠️ المهنة: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${cardAlert}`);
 
-          alert('شكراً لانضمامك لعزوتنا! تم استلام بياناتك بنجاح وجارٍ مراجعتها.');
+          if (existingDoc) {
+            await sendTelegramAlert(`🔄 طلب تحديث بيانات في عزوتنا (التجمعات والقطامية) لـ (${existingDoc.name})!\n👤 الاسم الجديد: ${name}\n🛠️ المهنة: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${linkAlert}${cardAlert}`);
+            alert('أهلاً بك في عزوتنا! رقمك مسجل لدينا بالفعل في الدليل، وتم استلام تعديلاتك بنجاح لمراجعتها وتحديث كارتك دون تكرار.');
+          } else {
+            await sendTelegramAlert(`🚨 طلب تسجيل جديد في عزوتنا (التجمعات والقطامية)!\n👤 الاسم: ${name}\n🛠️ المهنة: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${linkAlert}${cardAlert}`);
+            alert('شكراً لانضمامك لعزوتنا (دليل خدمات التجمعات والقطامية)! تم استلام بياناتك بنجاح وجارٍ مراجعتها.');
+          }
+
           craftsmanForm.reset();
           window.location.href = 'index.html';
         } catch (err) {
+          console.error(err);
           isSubmitting = false;
           alert('حدث خطأ أثناء الإرسال، يرجى المحاولة ثانية.');
           submitBtn.disabled = false;

@@ -1,0 +1,26 @@
+{
+  "name": "إدارة عزوتنا | لوحة التحكم",
+  "short_name": "إدارة عزوتنا",
+  "description": "لوحة التحكم الشاملة لإدارة دليل خدمات عزوتنا",
+  "start_url": "/admin.html",
+  "scope": "/admin.html",
+  "display": "standalone",
+  "background_color": "#0f4c5c",
+  "theme_color": "#0f4c5c",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icons/logo.png.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/logo.png.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

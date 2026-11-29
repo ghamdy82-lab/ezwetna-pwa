@@ -1,12 +1,13 @@
 /* 
- * Azwetna Platform - Core Application Logic (v2.2)
+ * Azwetna Platform - Core Application Logic (v4.0)
  * Developed & Owned by: Taghreed Hamdy (CodeCraft Egypt) © 2026
  */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc, query, where, serverTimestamp, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { 
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, getDocs, addDoc, query, where, serverTimestamp, doc, updateDoc, increment 
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-console.log("%c منصة عَزْوَتْنَا © 2026 | تطوير: م. تغريد حمدي (CodeCraft Egypt) ", "background: #1F4E5B; color: #FFD166; font-size: 13px; font-weight: bold; padding: 8px 12px; border-radius: 6px;");
 
 const TELEGRAM_BOT_TOKEN = "9241445474:AAH8uKYRudHx9JhWGgoC8gTMIghtk0bu2rk";
 const TELEGRAM_CHAT_ID = "9127937709";
@@ -32,7 +33,9 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
@@ -45,7 +48,7 @@ const PAGE_SIZE = 12;
 let visibleCount = PAGE_SIZE;
 
 // =========================================================================
-// 1. محرك القرب الجغرافي وتوحيد الحروف العربية للبحث الذكي
+// 1. محرك القرب الجغرافي (التجمع الخامس + التجمع الثالث + القطامية)
 // =========================================================================
 function normalizeArabic(text) {
   if (!text) return "";
@@ -70,8 +73,22 @@ function extractLocationProfile(rawText) {
   let mainZone = null;
 
   const mahaliyaMatch = norm.match(/محليه\s*([1-7])/);
+  const hayMatch = norm.match(/حي\s*([1-5])/);
+
   if (mahaliyaMatch) {
     mainZone = `m${mahaliyaMatch[1]}`;
+  } else if (norm.includes("نرجس")) {
+    mainZone = "narges";
+  } else if (norm.includes("ياسمين")) {
+    mainZone = "yasmin";
+  } else if (norm.includes("بنفسج")) {
+    mainZone = "banafseg";
+  } else if (norm.includes("لوتس")) {
+    mainZone = "lotus";
+  } else if (norm.includes("اندلس")) {
+    mainZone = "andalus";
+  } else if (hayMatch) {
+    mainZone = `h${hayMatch[1]}`;
   } else if (norm.includes("شباب")) {
     mainZone = "shabab";
   } else if (norm.includes("مستقبل")) {
@@ -81,7 +98,7 @@ function extractLocationProfile(rawText) {
   }
 
   let subZone = null;
-  const subMatch = norm.match(/(منطقه|مجاوره|حي)\s*([1-9])/);
+  const subMatch = norm.match(/(منطقه|مجاوره)\s*([1-9])/);
   if (subMatch) {
     subZone = `${subMatch[1]}_${subMatch[2]}`;
   }
@@ -90,16 +107,26 @@ function extractLocationProfile(rawText) {
 }
 
 const ZONE_NEIGHBORS = {
-  m1: ["m2", "m3"],
-  m2: ["m1", "m3", "m4"],
-  m3: ["m1", "m2", "m4", "m5"],
-  m4: ["m2", "m3", "m5", "m6"],
+  m1: ["m2", "m3", "katameya"],
+  m2: ["m1", "m3", "m4", "katameya"],
+  m3: ["m1", "m2", "m4", "m5", "h1", "h2"],
+  m4: ["m2", "m3", "m5", "m6", "h1"],
   m5: ["m3", "m4", "m6", "m7"],
   m6: ["m4", "m5", "m7", "shabab"],
   m7: ["m5", "m6", "shabab", "mostaqbal"],
-  shabab: ["m6", "m7", "mostaqbal"],
+  shabab: ["m6", "m7", "mostaqbal", "andalus"],
   mostaqbal: ["m7", "shabab"],
-  katameya: ["m1", "m2"]
+  katameya: ["m1", "m2"],
+  h1: ["h2", "h3", "narges", "m3", "m4"],
+  h2: ["h1", "h3", "h4", "narges"],
+  h3: ["h1", "h2", "h4", "h5"],
+  h4: ["h2", "h3", "h5"],
+  h5: ["h3", "h4", "narges"],
+  narges: ["h1", "h2", "h5", "andalus", "lotus"],
+  yasmin: ["banafseg", "h1"],
+  banafseg: ["yasmin", "h1"],
+  lotus: ["andalus", "narges"],
+  andalus: ["lotus", "narges", "shabab"]
 };
 
 function getZoneSteps(fromZone, toZone) {
@@ -132,7 +159,7 @@ function evaluateProximity(userAddress, workerArea) {
       if (userLoc.subZone && workerLoc.subZone && userLoc.subZone === workerLoc.subZone) {
         return { rank: 0, badgeHTML: `<span class="proximity-badge proximity-exact">📍 في منطقتك بالظبط</span>` };
       }
-      return { rank: 1, badgeHTML: `<span class="proximity-badge proximity-exact">📍 في محليتك</span>` };
+      return { rank: 1, badgeHTML: `<span class="proximity-badge proximity-exact">📍 في منطقتك</span>` };
     }
     if (steps === 1) {
       return { rank: 2, badgeHTML: `<span class="proximity-badge proximity-near">🚶 قريب منك</span>` };
@@ -146,7 +173,6 @@ function evaluateProximity(userAddress, workerArea) {
   return { rank: 99, badgeHTML: "" };
 }
 
-// يظهر شريط التنويه فقط لغير المسجلين، ويختفي تماماً بمجرد تسجيل العنوان لتوفير المساحة
 function updateAddressPromptUI() {
   const savedAddress = (localStorage.getItem("ezwetna_user_address") || "").trim();
   const dismissed = sessionStorage.getItem("ezwetna_dismissed_addr_prompt") === "1";
@@ -160,7 +186,6 @@ function updateAddressPromptUI() {
   }
 }
 
-// اختيار أيقونة معبرة تلقائياً حسب المهنة والقسم
 function getProfessionIcon(worker) {
   const catObj = allCategories.find(c => c.id === worker.category);
   const j = `${worker.job || ""} ${worker.category || ""} ${catObj ? catObj.name : ""}`;
@@ -213,7 +238,7 @@ window.trackAction = async function(workerId, actionType, workerName = "") {
 };
 
 // =========================================================================
-// 2. نافذة اختيار الرقم الذكية (تمنع زحمة الـ 4 أزرار على الكارت)
+// 2. نافذة اختيار الرقم الذكية
 // =========================================================================
 window.handleContactClick = function(workerId, mode) {
   const worker = allWorkers.find(w => w.id === workerId);
@@ -242,7 +267,6 @@ window.handleContactClick = function(workerId, mode) {
 
   if (options.length === 0) return;
 
-  // لو فيه رقم واحد متاح، يتصل أو يفتح واتساب فوراً
   if (options.length === 1) {
     trackAction(worker.id, mode, worker.name);
     if (mode === 'call') {
@@ -253,7 +277,6 @@ window.handleContactClick = function(workerId, mode) {
     return;
   }
 
-  // لو فيه رقمين متاحين، يفتح نافذة أنيقة يختار منها الرقم
   const modal = document.getElementById("contactChooserModal");
   const title = document.getElementById("chooserModalTitle");
   const sub = document.getElementById("chooserModalSub");
@@ -427,7 +450,7 @@ const searchInput = document.getElementById("searchInput");
 const categoriesBar = document.getElementById("categoriesBar");
 
 // =========================================================================
-// 3. بناء شريط الأقسام المختصر + شبكة كل الأقسام (Grid) بالعدادات
+// 3. بناء شريط الفلاتر السريع + ربط زرار الأقسام في الشريط السفلي
 // =========================================================================
 window.selectCategory = function(catId) {
   currentCategory = catId;
@@ -450,20 +473,15 @@ function renderCategoriesUI() {
   const favsCount = allWorkers.filter(w => getFavorites().includes(w.id)).length;
   const emgCount = allWorkers.filter(w => Boolean(w.isEmergency)).length;
 
-  // ترتيب الأقسام تنازلياً حسب عدد الحرفيين لعرض أشهر 3 أقسام فقط في الشريط السريع
   const sortedCats = [...allCategories].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
-  const topQuickCats = sortedCats.filter(c => (counts[c.id] || 0) > 0).slice(0, 3);
+  const topQuickCats = sortedCats.filter(c => (counts[c.id] || 0) > 0).slice(0, 4);
 
-  // لو المستخدم مختار قسم من الشبكة مش من الـ 3 الأوائل، نظهره في الشريط عشان يعرف هو واقف فين
   const selectedCatObj = allCategories.find(c => c.id === currentCategory);
   if (selectedCatObj && !topQuickCats.some(c => c.id === selectedCatObj.id)) {
     topQuickCats.unshift(selectedCatObj);
   }
 
   categoriesBar.innerHTML = `
-    <button type="button" class="cat-pill all-grid-trigger" id="openAllCatsGridBtn">
-      ⊞ الأقسام <span class="cat-count-badge">${allCategories.length}</span>
-    </button>
     <button type="button" class="cat-pill ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">
       الكل <span class="cat-count-badge">${allWorkers.length}</span>
     </button>
@@ -480,15 +498,14 @@ function renderCategoriesUI() {
     `).join("")}
   `;
 
-  const openGridBtn = document.getElementById("openAllCatsGridBtn");
-  if (openGridBtn) {
-    openGridBtn.addEventListener("click", () => {
+  const navCatsBtn = document.getElementById("navCatsBtn");
+  if (navCatsBtn) {
+    navCatsBtn.onclick = () => {
       const modal = document.getElementById("allCategoriesModal");
       if (modal) modal.style.display = "flex";
-    });
+    };
   }
 
-  // تعبئة شبكة كل الأقسام (Grid Modal)
   const gridContainer = document.getElementById("allCategoriesGrid");
   const modalTitle = document.getElementById("allCatsModalTitle");
   if (modalTitle) modalTitle.textContent = `⊞ جميع أقسام الدليل (${allCategories.length} قسم)`;
@@ -627,18 +644,59 @@ function renderWorkers(workers) {
     const isFav = favs.includes(worker.id);
     const safeName = (worker.name || '').replace(/'/g, "\\'");
 
-    // معالجة كلمة "لا يوجد" في العنوان تلقائياً
     const rawArea = (worker.area || "").trim();
     const displayArea = (!rawArea || rawArea === "لا يوجد" || rawArea === "لايوجد")
-      ? "التجمع الثالث (خدمة متنقلة)"
+      ? "التجمعات والقطامية (خدمة متنقلة)"
       : rawArea;
 
     const emergencyBadge = worker.isEmergency 
       ? `<span style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 20px; font-weight: bold; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 3px;">🚨 طوارئ 24 ساعة</span>`
       : '';
 
-    // أيقونة اتصال واحدة وأيقونة واتساب واحدة فقط
+   let rawBio = (worker.bio || "").trim();
+    let socialUrl = (worker.socialLink || worker.link || "").trim();
+    const urlRegex = /((?:https?:\/\/|www\.|(?:m\.|web\.)?(?:facebook|instagram|tiktok|youtube|linkedin)\.com\/|fb\.com\/|youtu\.be\/)[^\s)]+)/i;
+    if (!socialUrl && rawBio) {
+      const match = rawBio.match(urlRegex);
+      if (match) socialUrl = match[1];
+    }
+    const cleanBio = rawBio.replace(urlRegex, "").replace(/\(\s*\)/g, "").replace(/[\s()]+$/g, "").trim();
+
     let actionButtonsHTML = "";
+    if (socialUrl) {
+      const fullUrl = socialUrl.startsWith('http') ? socialUrl : `https://${socialUrl}`;
+      const lowerUrl = fullUrl.toLowerCase();
+      let linkBg = '#0f4c5c';
+      let linkIcon = 'fa-solid fa-globe';
+      let linkTitle = 'زيارة الموقع / رابط الأعمال';
+
+      if (lowerUrl.includes('facebook.com') || lowerUrl.includes('fb.com') || lowerUrl.includes('fb.watch')) {
+        linkBg = '#1877F2';
+        linkIcon = 'fa-brands fa-facebook-f';
+        linkTitle = 'زيارة صفحة فيسبوك';
+      } else if (lowerUrl.includes('instagram.com')) {
+        linkBg = '#E1306C';
+        linkIcon = 'fa-brands fa-instagram';
+        linkTitle = 'زيارة حساب انستجرام';
+      } else if (lowerUrl.includes('tiktok.com')) {
+        linkBg = '#111827';
+        linkIcon = 'fa-brands fa-tiktok';
+        linkTitle = 'زيارة حساب تيك توك';
+      } else if (lowerUrl.includes('youtube.com') || lowerUrl.includes('youtu.be')) {
+        linkBg = '#FF0000';
+        linkIcon = 'fa-brands fa-youtube';
+        linkTitle = 'زيارة قناة يوتيوب';
+      } else if (lowerUrl.includes('linkedin.com')) {
+        linkBg = '#0A66C2';
+        linkIcon = 'fa-brands fa-linkedin-in';
+        linkTitle = 'زيارة حساب لينكد إن';
+      }
+
+      actionButtonsHTML += `
+        <a href="${fullUrl}" target="_blank" rel="noopener noreferrer" style="width: 38px; height: 38px; border-radius: 11px; border: none; background: ${linkBg}; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; text-decoration: none;" title="${linkTitle}">
+          <i class="${linkIcon}"></i>
+        </a>`;
+    }
     if (hasAnyCall) {
       actionButtonsHTML += `
         <button type="button" onclick="handleContactClick('${worker.id}', 'call')" style="width: 38px; height: 38px; border-radius: 11px; border: 1px solid #cce7e8; background: #eef8f8; color: #0f4c5c; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem;" title="اتصال هاتفي">
@@ -661,36 +719,35 @@ function renderWorkers(workers) {
     return `
       <div class="worker-card">
         
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div style="display: flex; align-items: center; gap: 10px;">
+        <!-- الصف الأول: الأيقونة + الاسم بعرض كامل + القلب -->
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
             <div class="worker-avatar" title="${worker.job || ''}">
               ${iconEmoji}
             </div>
-            <div>
-              <h3 style="margin: 0; font-size: 1.02rem; font-weight: bold; color: #0f4c5c;">${worker.name}</h3>
-              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
+            <div style="flex: 1; min-width: 0;">
+              <h3 style="margin: 0; font-size: 1rem; font-weight: 800; color: #0f4c5c; line-height: 1.3; word-break: break-word;">${worker.name}</h3>
+              <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 4px;">
+                <div onclick="openRatingModal('${worker.id}', '${safeName}')" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; background: #fff9e6; color: #b7791f; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: bold; border: 1px solid #fef3c7;" title="اضغط لتقييم الحرفي">
+                  <i class="fa-solid fa-star" style="color: #f59e0b; font-size: 0.68rem;"></i>
+                  <span>${Number(ratingVal).toFixed(1)}</span>
+                  <span style="color: #92400e; font-size: 0.66rem;">(${ratingCount > 0 ? ratingCount : 'قيّمه'})</span>
+                </div>
                 ${worker._proxBadge}
-                ${worker.experience ? `<span style="font-size: 0.72rem; color: #64748b;">خبرة: ${worker.experience}</span>` : ''}
               </div>
+              ${worker.experience ? `<div style="font-size: 0.7rem; color: #64748b; margin-top: 3px;">خبرة: ${worker.experience}</div>` : ''}
             </div>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <div onclick="openRatingModal('${worker.id}', '${safeName}')" style="cursor: pointer; display: flex; align-items: center; gap: 4px; background: #fff9e6; color: #b7791f; padding: 4px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: bold; border: 1px solid #fef3c7;" title="اضغط لتقييم الحرفي">
-              <i class="fa-solid fa-star" style="color: #f59e0b; font-size: 0.74rem;"></i>
-              <span>${Number(ratingVal).toFixed(1)}</span>
-              <span style="color: #92400e; font-size: 0.68rem; font-weight: 600;">(${ratingCount > 0 ? ratingCount : 'قيّمه'})</span>
-            </div>
-
-            <button type="button" onclick="toggleFavorite('${worker.id}')" title="إضافة للمفضلة" style="background: ${isFav ? '#fef2f2' : '#f8fafc'}; border: 1px solid ${isFav ? '#fecaca' : '#e2e8f0'}; color: ${isFav ? '#ef4444' : '#94a3b8'}; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.92rem; transition: 0.2s;">
-              <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-            </button>
-          </div>
+          <button type="button" onclick="toggleFavorite('${worker.id}')" title="إضافة للمفضلة" style="background: ${isFav ? '#fef2f2' : '#f8fafc'}; border: 1px solid ${isFav ? '#fecaca' : '#e2e8f0'}; color: ${isFav ? '#ef4444' : '#94a3b8'}; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;">
+            <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+          </button>
         </div>
 
+        <!-- الصف الثاني: التخصص + الطوارئ + أزرار التواصل -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px; flex-wrap: wrap; gap: 6px;">
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <span style="background: #eef8f8; color: #0f4c5c; padding: 4px 11px; border-radius: 20px; font-weight: bold; font-size: 0.8rem;">
+            <span style="background: #eef8f8; color: #0f4c5c; padding: 4px 11px; border-radius: 20px; font-weight: bold; font-size: 0.78rem;">
               ${worker.job}
             </span>
             ${emergencyBadge}
@@ -701,22 +758,24 @@ function renderWorkers(workers) {
           </div>
         </div>
 
-        <div style="font-size: 0.79rem; color: #64748b; display: flex; flex-direction: column; gap: 3px; margin-top: 2px;">
+        <!-- الصف الثالث: العنوان والنبذة -->
+        <div style="font-size: 0.78rem; color: #64748b; display: flex; flex-direction: column; gap: 3px;">
           <div style="display: flex; align-items: center; gap: 4px;">
             <i class="fa-solid fa-location-dot" style="color: #e63946;"></i>
             <span>${displayArea}</span>
           </div>
-          ${worker.bio ? `<div style="font-size: 0.75rem; color: #718096; margin-right: 18px;">${worker.bio}</div>` : ''}
+          <div class="worker-bio-line">${cleanBio || 'خدمة مباشرة لأهالي التجمعات والقطامية'}</div>
         </div>
 
-        <div style="display: flex; gap: 6px; margin-top: 4px; border-top: 1px dashed #e2e8f0; padding-top: 8px;">
-          <button type="button" onclick="openRatingModal('${worker.id}', '${safeName}')" style="flex: 1; padding: 7px; border-radius: 8px; border: 1px solid #fde68a; background: #fffbeb; font-size: 0.76rem; font-weight: bold; color: #b45309; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+        <!-- الصف الرابع: أزرار التقييم والآراء والكارت في سطر واحد بدون كسر -->
+        <div style="display: flex; gap: 5px; margin-top: auto; border-top: 1px dashed #e2e8f0; padding-top: 8px;">
+          <button type="button" onclick="openRatingModal('${worker.id}', '${safeName}')" style="flex: 1; padding: 7px 4px; border-radius: 8px; border: 1px solid #fde68a; background: #fffbeb; font-size: 0.72rem; font-weight: bold; color: #b45309; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;">
             <i class="fa-solid fa-star" style="color:#f59e0b;"></i> قيّم تجربتك
           </button>
-          <button type="button" onclick="viewWorkerReviews('${worker.id}', '${safeName}')" style="flex: 1; padding: 7px; border-radius: 8px; border: 1px solid #cbd5e0; background: #f8fafc; font-size: 0.76rem; font-weight: bold; color: #4a5568; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+          <button type="button" onclick="viewWorkerReviews('${worker.id}', '${safeName}')" style="flex: 1; padding: 7px 4px; border-radius: 8px; border: 1px solid #cbd5e0; background: #f8fafc; font-size: 0.72rem; font-weight: bold; color: #4a5568; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;">
             <i class="fa-regular fa-comments"></i> الآراء (${ratingCount})
           </button>
-          ${cardViewerBtn}
+          ${cardViewerBtn ? `<button type="button" onclick="openWorkerCardModal('${worker.id}')" style="flex: 1; padding: 7px 4px; border-radius: 8px; border: 1px solid #bae6fd; background: #f0f9ff; font-size: 0.72rem; font-weight: bold; color: #0369a1; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;">🪪 الكارت</button>` : ''}
         </div>
 
       </div>
@@ -725,7 +784,7 @@ function renderWorkers(workers) {
 }
 
 // =========================================================================
-// 4. فلترة الحرفيين والبحث الشامل (يشمل أسماء الأقسام الجديدة بالعربي)
+// 4. فلترة الحرفيين والبحث الشامل
 // =========================================================================
 function filterWorkers(resetPage = true) {
   if (resetPage) visibleCount = PAGE_SIZE;
@@ -957,7 +1016,7 @@ if (submitRatingForm) {
 
       const phoneMsg = phone ? `\n📞 الواتساب: ${phone}` : "";
       await sendTelegramAlert(`⭐ تقييم من الجار (${currentUser.displayName})${phoneMsg}\n🛠️ لـ: ${workerName}\n🌟 النجوم: ${rating}\n💬 الرأي: ${comment}`);
-      alert("شكراً لأمانتك! تقييمك وصل وهيفيد كل جيرانك في التجمع.");
+      alert("شكراً لأمانتك! تقييمك وصل وهيفيد كل جيرانك في التجمعات.");
       submitRatingForm.reset();
       document.getElementById("ratingModal").style.display = "none";
     } catch (err) { alert("حدث خطأ."); } finally { btn.disabled = false; btn.innerText = "إرسال التقييم للمراجعة"; }
@@ -1014,23 +1073,33 @@ window.viewWorkerReviews = async function(workerId, workerName) {
 
 let deferredPrompt;
 const installAppBtn = document.getElementById('installAppBtn');
+const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+const isInStandaloneMode = ('standalone' in window.navigator && window.navigator.standalone) || window.matchMedia('(display-mode: standalone)').matches;
+
+if (isIos && !isInStandaloneMode && installAppBtn) {
+  installAppBtn.style.display = 'inline-flex';
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  if (installAppBtn) installAppBtn.style.display = 'block';
+  if (installAppBtn) installAppBtn.style.display = 'inline-flex';
 });
+
 if (installAppBtn) {
   installAppBtn.addEventListener('click', async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       deferredPrompt = null;
       installAppBtn.style.display = 'none';
+    } else if (isIos) {
+      alert("📲 لتثبيت تطبيق (عَزْوَتْنَا) على الآيفون:\n\n1. افتح الرابط في متصفح Safari.\n2. اضغط على أيقونة المشاركة (⬆️) أسفل الشاشة.\n3. اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).");
     }
   });
 }
 
 // =========================================================================
-// 5. إدارة نافذة حسابي (عرض شيك + تعديل + مسح)
+// 5. إدارة نافذة حسابي
 // =========================================================================
 document.addEventListener("DOMContentLoaded", () => {
   const navSearchBtn = document.getElementById("navSearchBtn");
@@ -1128,11 +1197,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (navShareBtn) {
     navShareBtn.addEventListener("click", async () => {
       const officialUrl = "https://azwetna.web.app/";
-      const shareText = "دليل «عَزْوَتْنَا» لخدمات وأهالي التجمع الثالث والقطامية - تواصل مع أمهر الحرفيين ومقدمي الخدمات الموثوقين مباشرة بدون وسيط:";
+      const shareText = "دليل «عَزْوَتْنَا» لخدمات وأهالي التجمع الخامس والتجمع الثالث والقطامية - تواصل مع أمهر الحرفيين ومقدمي الخدمات الموثوقين مباشرة بدون وسيط:";
       if (navigator.share) {
         try {
           await navigator.share({
-            title: "منصة عَزْوَتْنَا | دليل خدمات التجمع الثالث",
+            title: "منصة عَزْوَتْنَا | دليل خدمات التجمعات والقطامية",
             text: shareText,
             url: officialUrl,
           });
