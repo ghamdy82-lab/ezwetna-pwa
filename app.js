@@ -9,17 +9,18 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-const TELEGRAM_BOT_TOKEN = "9241445474:AAH8uKYRudHx9JhWGgoC8gTMIghtk0bu2rk";
-const TELEGRAM_CHAT_ID = "9127937709";
-
+// تم حذف توكن التليجرام من الواجهة لحماية البوت.
+// عند تجهيز بروكسي آمن (مثل Cloudflare Worker) ضعي رابطه هنا فقط:
+const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
 async function sendTelegramAlert(text) {
+  if (!TELEGRAM_PROXY_URL) return;
   try {
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    await fetch(TELEGRAM_PROXY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
+      body: JSON.stringify({ text })
     });
-  } catch (e) { console.error("Telegram error", e); }
+  } catch (e) { console.error("Alert error", e); }
 }
 
 const firebaseConfig = {
@@ -1229,9 +1230,23 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (saveProfileBtn) {
+ if (saveProfileBtn) {
     saveProfileBtn.addEventListener("click", () => {
-      if (userPhoneInput) localStorage.setItem("ezwetna_user_phone", userPhoneInput.value.trim());
+      if (userPhoneInput) {
+        let cleanPh = userPhoneInput.value.trim()
+          .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+          .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+          .replace(/[^0-9]/g, "");
+        if (cleanPh.startsWith("0020")) cleanPh = cleanPh.slice(3);
+        else if (cleanPh.startsWith("20") && cleanPh.length === 12) cleanPh = cleanPh.slice(1);
+
+        if (cleanPh && (cleanPh.length !== 11 || !cleanPh.startsWith("01"))) {
+          alert(`⚠️ رقم الواتساب غير صحيح! مكتوب (${cleanPh.length}) أرقام — لازم يكون 11 رقم ويبدأ بـ 01.`);
+          userPhoneInput.focus();
+          return;
+        }
+        localStorage.setItem("ezwetna_user_phone", cleanPh);
+      }
       if (userAddressInput) localStorage.setItem("ezwetna_user_address", userAddressInput.value.trim());
       updateAddressPromptUI();
       renderProfileModalState(false);

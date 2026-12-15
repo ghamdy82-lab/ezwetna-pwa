@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="stylesheet" href="style.css?v=4.3">
   <meta name="theme-color" content="#0f4c5c">
   <style>
     /* إلغاء المسافة السفلية بتاعة شريط التنقل وإظهار الفوتر بالكامل في صفحة التسجيل */
@@ -82,6 +82,7 @@
           <div class="form-group">
             <label>رقم التليفون الأساسي *</label>
             <input type="tel" id="workerPhone" placeholder="01xxxxxxxxx" dir="ltr" required>
+            <small id="regPhone1Hint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
             <div class="phone-flags-row">
               <label><input type="checkbox" id="p1CallCheck" checked> 📞 اتصال</label>
               <label><input type="checkbox" id="p1WaCheck" checked> 💬 واتساب</label>
@@ -91,6 +92,7 @@
           <div class="form-group">
             <label>رقم تليفون تاني / أرضي (اختياري)</label>
             <input type="tel" id="workerPhone2" placeholder="01xxxxxxxxx / 022xxxxxxx" dir="ltr">
+            <small id="regPhone2Hint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
             <div class="phone-flags-row">
               <label><input type="checkbox" id="p2CallCheck" checked> 📞 اتصال</label>
               <label><input type="checkbox" id="p2WaCheck"> 💬 واتساب</label>
@@ -203,15 +205,18 @@
             <h4 style="font-size:0.86rem; margin-bottom:4px; justify-content: flex-start;">
               <i class="fa-solid fa-code" style="color:#FFD166;"></i> Design &amp; Development
             </h4>
-            <p style="font-size:0.75rem; color:#e2f1f3; line-height: 1.55;">
-              Designed &amp; Developed by <strong style="color:#ffffff;">Eng. Taghreed Hamdy</strong> — Founder of <span style="color:#FFD166; font-weight:800;">CodeCraft Egypt</span> (Web &amp; UI/UX Solutions).
+            <p style="font-size:0.75rem; color:#e2f1f3; line-height: 1.55; margin-bottom: 6px;">
+              Designed &amp; Developed by <strong style="color:#ffffff;">Eng. Taghreed Hamdy</strong> — Founder of <span style="color:#FFD166; font-weight:800;">Webify Solutions</span> (Web &amp; UI/UX Solutions).
+            </p>
+            <p dir="rtl" style="font-size:0.74rem; color:#FFD166; font-weight:700; margin:0 0 10px; text-align:right;">
+              عاوز موقع أو تطبيق ذكي زي ده لمشروعك؟ تواصل معايا مباشرة 👇
             </p>
             
-            <div class="dev-social-row">
+            <div class="dev-social-row" style="flex-wrap: wrap; gap: 8px; align-items: center;">
               <a href="https://wa.me/201080982618?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%AA%D8%BA%D8%B1%D9%8A%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7)%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp: 01080982618" aria-label="WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i>
               </a>
-              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook Page" aria-label="Facebook">
+              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook Page — Webify Solutions" aria-label="Facebook">
                 <i class="fa-brands fa-facebook-f"></i>
               </a>
               <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn Profile" aria-label="LinkedIn">
@@ -220,28 +225,31 @@
               <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub Portfolio" aria-label="GitHub">
                 <i class="fa-brands fa-github"></i>
               </a>
+              <a href="mailto:ghamdy82@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" class="dev-icon-btn" title="Email: ghamdy82@gmail.com" aria-label="Email" style="background:#FFD166; color:#0f4c5c; width:auto; padding:0 12px; border-radius:999px; font-size:0.73rem; font-weight:800; gap:6px; text-decoration:none;">
+                <i class="fa-solid fa-envelope"></i>
+                <span>ghamdy82@gmail.com</span>
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | CodeCraft Egypt</p>
+      <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | Webify Solutions</p>
     </footer>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const TELEGRAM_BOT_TOKEN = "9241445474:AAH8uKYRudHx9JhWGgoC8gTMIghtk0bu2rk";
-    const TELEGRAM_CHAT_ID = "9127937709";
-
+const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
     async function sendTelegramAlert(text) {
+      if (!TELEGRAM_PROXY_URL) return;
       try {
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        await fetch(TELEGRAM_PROXY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: text })
+          body: JSON.stringify({ text })
         });
       } catch (e) {}
     }
@@ -258,6 +266,47 @@
       else if (d.startsWith("20") && d.length === 12) d = d.slice(1);
       return d;
     }
+
+    function validateRegPhone(rawVal, { isRequired = true, allowLandline = false } = {}) {
+      const clean = normalizePhoneForMatch(rawVal);
+      if (!clean) {
+        if (isRequired) return { ok: false, clean: "", msg: "برجاء كتابة رقم الهاتف الأساسي" };
+        return { ok: true, clean: "", msg: "" };
+      }
+      if (allowLandline && clean.startsWith("02") && clean.length === 10) {
+        return { ok: true, clean, msg: "☎️ رقم أرضي صحيح (10 أرقام)" };
+      }
+      if (clean.length < 11) {
+        return { ok: false, clean, msg: `⚠️ الرقم ناقص! مكتوب (${clean.length}) أرقام بس — لازم 11 رقم.` };
+      }
+      if (clean.length > 11) {
+        return { ok: false, clean, msg: `⚠️ الرقم زايد! مكتوب (${clean.length}) رقم — لازم 11 رقم بالظبط.` };
+      }
+      if (!clean.startsWith("01")) {
+        return { ok: false, clean, msg: "⚠️ الرقم لازم يبدأ بـ 01 ويكون 11 رقم." };
+      }
+      return { ok: true, clean, msg: "✅ 11 رقم مظبوط" };
+    }
+
+    function bindLivePhoneCheck(inputId, hintId, opts) {
+      const inp = document.getElementById(inputId);
+      const hint = document.getElementById(hintId);
+      if (!inp || !hint) return;
+      inp.addEventListener('input', () => {
+        if (!inp.value.trim()) {
+          hint.textContent = "";
+          inp.style.borderColor = "#cbd5e1";
+          return;
+        }
+        const r = validateRegPhone(inp.value, opts);
+        hint.textContent = r.msg;
+        hint.style.color = r.ok ? "#15803d" : "#dc2626";
+        inp.style.borderColor = r.ok ? "#16a34a" : "#dc2626";
+      });
+    }
+
+    bindLivePhoneCheck('workerPhone', 'regPhone1Hint', { isRequired: true, allowLandline: false });
+    bindLivePhoneCheck('workerPhone2', 'regPhone2Hint', { isRequired: false, allowLandline: true });
 
     const firebaseConfig = {
       apiKey: "AIzaSyB76NcdVQTSUIYxeBsXh9ojeTMWg9L5mt8",
@@ -355,13 +404,22 @@
         if (isSubmitting) return;
 
         const name = document.getElementById('workerName').value.trim();
-        const cleanPhone = toEnglishDigits(document.getElementById('workerPhone').value.trim()).replace(/[^0-9]/g, '');
-        const cleanPhone2 = toEnglishDigits(document.getElementById('workerPhone2').value.trim()).replace(/[^0-9]/g, '');
-
-        if (cleanPhone.length < 8) {
-          alert('برجاء كتابة رقم هاتف أساسي صحيح');
+        const p1Check = validateRegPhone(document.getElementById('workerPhone').value, { isRequired: true, allowLandline: false });
+        if (!p1Check.ok) {
+          alert(p1Check.msg);
+          document.getElementById('workerPhone').focus();
           return;
         }
+
+        const p2Check = validateRegPhone(document.getElementById('workerPhone2').value, { isRequired: false, allowLandline: true });
+        if (!p2Check.ok) {
+          alert("الرقم الثاني: " + p2Check.msg);
+          document.getElementById('workerPhone2').focus();
+          return;
+        }
+
+        const cleanPhone = p1Check.clean;
+        const cleanPhone2 = p2Check.clean;
 
         const isOther = categorySelect.value === 'other';
         const customJobText = customJobInput ? customJobInput.value.trim() : "";

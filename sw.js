@@ -1,11 +1,11 @@
-const CACHE_NAME = 'ezwetna-v42';
+const CACHE_NAME = 'ezwetna-v43';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/register.html',
   '/admin.html',
-  '/style.css?v=4.2',
-  '/app.js?v=4.2',
+  '/style.css?v=4.3',
+  '/app.js?v=4.3',
   '/manifest.json',
   '/admin-manifest.json',
   '/icons/logo.png.png'

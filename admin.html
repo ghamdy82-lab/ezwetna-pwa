@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="stylesheet" href="style.css?v=4.3">
   <link rel="manifest" href="admin-manifest.json">
   <meta name="theme-color" content="#0f4c5c">
   <style>
@@ -182,6 +182,7 @@
 
             <div>
               <input type="tel" id="mPhone" placeholder="رقم الهاتف الأساسي *" required dir="ltr">
+              <small id="mPhoneHint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
               <div class="phone-flags-row">
                 <label><input type="checkbox" id="mP1Call" checked> 📞 اتصال</label>
                 <label><input type="checkbox" id="mP1Wa" checked> 💬 واتساب</label>
@@ -190,6 +191,7 @@
 
             <div>
               <input type="tel" id="mPhone2" placeholder="رقم هاتف تاني / أرضي (اختياري)" dir="ltr">
+              <small id="mPhone2Hint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
               <div class="phone-flags-row">
                 <label><input type="checkbox" id="mP2Call" checked> 📞 اتصال</label>
                 <label><input type="checkbox" id="mP2Wa"> 💬 واتساب</label>
@@ -254,6 +256,7 @@
               <p id="mPhotoName" style="font-size:0.75rem; color:#16a34a; font-weight:bold; margin:4px 0 0;"></p>
             </div>
           </div>
+          <div id="addDuplicateAlert" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:10px; font-size:0.8rem; line-height:1.6;"></div>
 
           <button type="submit" style="background:var(--accent); color:#fff; border:none; padding:10px 24px; border-radius:8px; font-weight:700; cursor:pointer;">
             حفظ ونشر فوراً في الدليل
@@ -441,6 +444,7 @@
           <div>
             <label style="font-size:0.78rem; font-weight:700; color:#475569;">رقم الهاتف الأساسي</label>
             <input type="tel" id="editPhone" required dir="ltr">
+            <small id="editPhoneHint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
             <div class="phone-flags-row">
               <label><input type="checkbox" id="editP1Call"> 📞 اتصال</label>
               <label><input type="checkbox" id="editP1Wa"> 💬 واتساب</label>
@@ -449,6 +453,7 @@
           <div>
             <label style="font-size:0.78rem; font-weight:700; color:#475569;">رقم الهاتف الثاني (اختياري)</label>
             <input type="tel" id="editPhone2" dir="ltr">
+            <small id="editPhone2Hint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
             <div class="phone-flags-row">
               <label><input type="checkbox" id="editP2Call"> 📞 اتصال</label>
               <label><input type="checkbox" id="editP2Wa"> 💬 واتساب</label>
@@ -489,6 +494,7 @@
           </button>
           <span id="editCardStatus" style="font-size: 0.74rem; color: #16a34a; display: block; margin-top: 4px;"></span>
         </div>
+        <div id="editDuplicateAlert" style="display:none; margin-bottom:10px; padding:9px 12px; border-radius:10px; font-size:0.78rem; line-height:1.5;"></div>
 
         <div style="display:flex; gap:10px; justify-content:flex-end;">
           <button type="button" onclick="closeEditModal()" style="background:#e2e8f0; color:#334155; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">إلغاء</button>
@@ -532,6 +538,8 @@
     let adminBase64Card = "";
     let editBase64Card = null;
     let cachedApprovedWorkers = [];
+    let cachedPendingWorkers = [];
+    let cachedCategories = [];
 
     function toEnglishDigits(str) {
       if (!str) return "";
@@ -545,6 +553,183 @@
       else if (d.startsWith("20") && d.length === 12) d = d.slice(1);
       return d;
     }
+
+    function normalizeArabicName(text) {
+      if (!text) return "";
+      return text
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/(^|\s)ال/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // فحص طول رقم الموبايل (11 رقم بالظبط + دعم اختياري للأرضي 02 في الرقم الثاني)
+    function validatePhoneValue(rawVal, { isRequired = true, allowLandline = false } = {}) {
+      const clean = normalizePhone(rawVal);
+      if (!clean) {
+        if (isRequired) return { ok: false, clean: "", msg: "برجاء كتابة رقم الهاتف", level: "error" };
+        return { ok: true, clean: "", msg: "", level: "empty" };
+      }
+      if (allowLandline && clean.startsWith("02") && clean.length === 10) {
+        return { ok: true, clean, msg: "☎️ رقم أرضي صحيح (10 أرقام)", level: "ok" };
+      }
+      if (clean.length < 11) {
+        return { ok: false, clean, msg: `⚠️ الرقم ناقص! مكتوب (${clean.length}) أرقام بس — لازم يكون 11 رقم.`, level: "error" };
+      }
+      if (clean.length > 11) {
+        return { ok: false, clean, msg: `⚠️ الرقم زايد! مكتوب (${clean.length}) رقم — لازم يكون 11 رقم بالظبط.`, level: "error" };
+      }
+      if (!clean.startsWith("01")) {
+        return { ok: false, clean, msg: "⚠️ الرقم 11 رقم بس مش بيبدأ بـ 01 — راجعي الرقم!", level: "error" };
+      }
+      return { ok: true, clean, msg: "✅ 11 رقم مظبوط", level: "ok" };
+    }
+
+    function updatePhoneHint(inputEl, hintEl, options) {
+      if (!inputEl || !hintEl) return { ok: true, clean: "" };
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        hintEl.textContent = "";
+        inputEl.style.borderColor = "#cbd5e1";
+        return { ok: !options.isRequired, clean: "" };
+      }
+      const res = validatePhoneValue(raw, options);
+      hintEl.textContent = res.msg;
+      if (res.level === "ok") {
+        hintEl.style.color = "#15803d";
+        inputEl.style.borderColor = "#16a34a";
+      } else {
+        hintEl.style.color = "#dc2626";
+        inputEl.style.borderColor = "#dc2626";
+      }
+      return res;
+    }
+
+    // كشف التكرار ضد المعتمدين وطلبات المراجعة
+    function findDuplicateWorkers({ name = "", phone = "", phone2 = "", category = "", excludeId = null }) {
+      const p1 = normalizePhone(phone);
+      const p2 = normalizePhone(phone2);
+      const normName = normalizeArabicName(name);
+
+      const allPool = [
+        ...cachedApprovedWorkers.map(w => ({ ...w, _sourceLabel: "معتمد في الدليل" })),
+        ...cachedPendingWorkers.map(w => ({ ...w, _sourceLabel: "في طلبات المراجعة" }))
+      ];
+
+      const phoneMatches = [];
+      const nameMatches = [];
+
+      allPool.forEach(w => {
+        if (excludeId && w.id === excludeId) return;
+        const w1 = normalizePhone(w.phone);
+        const w2 = normalizePhone(w.phone2);
+
+        const matchedPhone =
+          (p1 && p1.length >= 8 && (p1 === w1 || p1 === w2)) ||
+          (p2 && p2.length >= 8 && (p2 === w1 || p2 === w2));
+
+        if (matchedPhone) {
+          phoneMatches.push(w);
+          return;
+        }
+
+        const wName = normalizeArabicName(w.name);
+        if (normName.length >= 3 && wName.length >= 3) {
+          const exactName = normName === wName;
+          const similarInSameCat = category && w.category === category && normName.length >= 4 && (wName.includes(normName) || normName.includes(wName));
+          if (exactName || similarInSameCat) {
+            nameMatches.push(w);
+          }
+        }
+      });
+
+      const sameTwoPhones = Boolean(p1 && p2 && p1 === p2);
+      return { phoneMatches, nameMatches, sameTwoPhones };
+    }
+
+    function renderDuplicateBox(boxEl, dupResult) {
+      if (!boxEl) return;
+      const { phoneMatches, nameMatches, sameTwoPhones } = dupResult;
+
+      if (!sameTwoPhones && phoneMatches.length === 0 && nameMatches.length === 0) {
+        boxEl.style.display = "none";
+        boxEl.innerHTML = "";
+        return;
+      }
+
+      const lines = [];
+      if (sameTwoPhones) {
+        lines.push(`<div>⚠️ <strong>الرقم الأساسي والرقم الثاني متطابقين!</strong> امسحي الرقم الثاني لو هو نفس الرقم.</div>`);
+      }
+
+      phoneMatches.forEach(m => {
+        const editBtn = m._sourceLabel === "معتمد في الدليل"
+          ? ` <button type="button" onclick="openEditWorker('${m.id}')" style="background:#0284c7; color:#fff; border:none; padding:2px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer; margin-right:6px;">✏️ فتح التعديل</button>`
+          : "";
+        lines.push(`<div>🚨 <strong>رقم مكرر (${m._sourceLabel}):</strong> مسجل باسم <strong>${m.name}</strong> — (${m.job || "بدون تخصص"}) — ${m.area || ""}${editBtn}</div>`);
+      });
+
+      nameMatches.forEach(m => {
+        lines.push(`<div>⚠️ <strong>اسم مشابه/مكرر (${m._sourceLabel}):</strong> <strong>${m.name}</strong> — (${m.job || ""}) — تليفون: <span dir="ltr">${m.phone || "—"}</span></div>`);
+      });
+
+      const isDanger = phoneMatches.length > 0 || sameTwoPhones;
+      boxEl.style.display = "block";
+      boxEl.style.background = isDanger ? "#fef2f2" : "#fffbeb";
+      boxEl.style.border = isDanger ? "1px solid #fca5a5" : "1px solid #fde68a";
+      boxEl.style.color = isDanger ? "#991b1b" : "#92400e";
+      boxEl.innerHTML = lines.join("");
+    }
+
+    function checkAddFormLive() {
+      const mPhone = document.getElementById('mPhone');
+      const mPhone2 = document.getElementById('mPhone2');
+      updatePhoneHint(mPhone, document.getElementById('mPhoneHint'), { isRequired: true, allowLandline: false });
+      updatePhoneHint(mPhone2, document.getElementById('mPhone2Hint'), { isRequired: false, allowLandline: true });
+
+      const dup = findDuplicateWorkers({
+        name: document.getElementById('mName').value.trim(),
+        phone: mPhone.value.trim(),
+        phone2: mPhone2.value.trim(),
+        category: document.getElementById('mCategory').value
+      });
+      renderDuplicateBox(document.getElementById('addDuplicateAlert'), dup);
+    }
+
+    function checkEditFormLive() {
+      const editPhone = document.getElementById('editPhone');
+      const editPhone2 = document.getElementById('editPhone2');
+      updatePhoneHint(editPhone, document.getElementById('editPhoneHint'), { isRequired: true, allowLandline: false });
+      updatePhoneHint(editPhone2, document.getElementById('editPhone2Hint'), { isRequired: false, allowLandline: true });
+
+      const dup = findDuplicateWorkers({
+        name: document.getElementById('editName').value.trim(),
+        phone: editPhone.value.trim(),
+        phone2: editPhone2.value.trim(),
+        category: document.getElementById('editCategory').value,
+        excludeId: document.getElementById('editWorkerId').value
+      });
+      renderDuplicateBox(document.getElementById('editDuplicateAlert'), dup);
+    }
+
+    ['mName', 'mPhone', 'mPhone2', 'mCategory'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', checkAddFormLive);
+        el.addEventListener('change', checkAddFormLive);
+      }
+    });
+
+    ['editName', 'editPhone', 'editPhone2', 'editCategory'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', checkEditFormLive);
+        el.addEventListener('change', checkEditFormLive);
+      }
+    });
 
     function findMatchingApprovedWorker(pendingData) {
       if (pendingData.isUpdateFor) {
@@ -600,7 +785,7 @@
     }
     
     document.getElementById('btnTabWorkers').addEventListener('click', function() { switchTab('workersTab', this); loadWorkers(); });
-    document.getElementById('btnTabAddWorker').addEventListener('click', function() { switchTab('addWorkerTab', this); });
+    document.getElementById('btnTabAddWorker').addEventListener('click', function() { switchTab('addWorkerTab', this); checkAddFormLive(); });
     document.getElementById('btnTabPending').addEventListener('click', function() { switchTab('pendingTab', this); loadPending(); });
     document.getElementById('btnTabRatings').addEventListener('click', function() { switchTab('ratingsTab', this); loadPendingRatings(); });
     document.getElementById('btnTabPlatformRatings').addEventListener('click', function() { switchTab('platformRatingsTab', this); loadFeedbackSeparated(); });
@@ -673,8 +858,10 @@
       const querySnapshot = await getDocs(collection(db, "categories"));
       if (catCountBadge) catCountBadge.innerText = querySnapshot.size;
 
+      cachedCategories = [];
       querySnapshot.forEach((docSnap) => {
         const cat = docSnap.data();
+        cachedCategories.push({ docId: docSnap.id, ...cat });
         const countInCat = workerCountsByCat[cat.id] || 0;
         const opt = `<option value="${cat.id}" data-icon="${cat.icon || '🛠️'}">${cat.name} ${cat.icon || ''} (${countInCat})</option>`;
         catSelect.innerHTML += opt;
@@ -726,7 +913,7 @@
     });
 
     function formatWaPhone(phone) {
-      const clean = toEnglishDigits(phone || "").replace(/[^0-9]/g, '');
+      const clean = normalizePhone(phone || "");
       return clean.startsWith('0') ? '2' + clean : (clean.startsWith('20') ? clean : '20' + clean);
     }
 
@@ -823,7 +1010,7 @@
 
 نأسف لإبلاغك بأنه نظراً لتكرار التقييمات السلبية والشكاوى من أهالي التجمعات والقطامية بعد الإنذار السابق، وحفاظاً على ثقة ومصداقية المنصة، تم إيقاف وحذف بياناتك من دليل عزوتنا.
 
-مع خالص التقدير，
+مع خالص التقدير،
 إدارة منصة عزوتنا`;
           if (waTarget) window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(finalMsg)}`, '_blank');
           await deleteDoc(doc(db, "workers", workerId));
@@ -900,6 +1087,7 @@ https://azwetna.web.app/#feedback
         if (data.category) document.getElementById('editCategory').value = data.category;
 
         document.getElementById('editWorkerModal').style.display = 'flex';
+        checkEditFormLive();
       } catch (err) {
         alert("تعذر فتح التعديل: " + err.message);
       }
@@ -912,16 +1100,50 @@ https://azwetna.web.app/#feedback
     document.getElementById('editWorkerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('editWorkerId').value;
+      const p1Check = updatePhoneHint(document.getElementById('editPhone'), document.getElementById('editPhoneHint'), { isRequired: true, allowLandline: false });
+      if (!p1Check.ok) {
+        alert(p1Check.msg);
+        document.getElementById('editPhone').focus();
+        return;
+      }
+
+      const p2Check = updatePhoneHint(document.getElementById('editPhone2'), document.getElementById('editPhone2Hint'), { isRequired: false, allowLandline: true });
+      if (!p2Check.ok) {
+        alert("الرقم الثاني: " + p2Check.msg);
+        document.getElementById('editPhone2').focus();
+        return;
+      }
+
       const editCatSelect = document.getElementById('editCategory');
+      const dup = findDuplicateWorkers({
+        name: document.getElementById('editName').value.trim(),
+        phone: p1Check.clean,
+        phone2: p2Check.clean,
+        category: editCatSelect.value,
+        excludeId: id
+      });
+
+      if (dup.sameTwoPhones) {
+        alert("⚠️ الرقم الأساسي والرقم الثاني متطابقين! برجاء مسح الرقم الثاني أو تعديله.");
+        return;
+      }
+
+      if (dup.phoneMatches.length > 0) {
+        const m = dup.phoneMatches[0];
+        if (!confirm(`🚨 تنبيه تكرار!\nالرقم ده متسجل بالفعل لحرفي تاني باسم: (${m.name}) - [${m._sourceLabel}].\n\nهل متأكدة إنك عاوزة تحفظي التعديل ده؟`)) {
+          return;
+        }
+      }
+
       const selectedOpt = editCatSelect.options[editCatSelect.selectedIndex];
       const icon = selectedOpt ? (selectedOpt.getAttribute('data-icon') || '🛠️') : '🛠️';
-      const p2 = toEnglishDigits(document.getElementById('editPhone2').value.trim()).replace(/[^0-9]/g, '');
+      const p2 = p2Check.clean;
 
       const updateData = {
         name: document.getElementById('editName').value.trim(),
         category: editCatSelect.value,
         avatar: icon,
-        phone: toEnglishDigits(document.getElementById('editPhone').value.trim()).replace(/[^0-9]/g, ''),
+        phone: p1Check.clean,
         phone1Call: document.getElementById('editP1Call').checked,
         phone1Wa: document.getElementById('editP1Wa').checked,
         phone2: p2,
@@ -956,6 +1178,8 @@ https://azwetna.web.app/#feedback
       const q = query(collection(db, "workers"), where("status", "==", "pending"));
       const querySnapshot = await getDocs(q);
       countEl.innerText = querySnapshot.size;
+
+      cachedPendingWorkers = [];
       if (querySnapshot.empty) {
         noPending.style.display = 'block';
         return;
@@ -963,6 +1187,7 @@ https://azwetna.web.app/#feedback
       noPending.style.display = 'none';
       querySnapshot.forEach((docSnap) => {
         const w = docSnap.data();
+        cachedPendingWorkers.push({ id: docSnap.id, ...w });
         const existingMatch = findMatchingApprovedWorker(w);
         const updateBadge = existingMatch
           ? `<br><span style="background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; padding:2px 7px; border-radius:10px; font-size:0.7rem; font-weight:bold;">🔄 تحديث لـ: ${existingMatch.name}</span>`
@@ -1116,7 +1341,6 @@ https://azwetna.web.app/#feedback
       loadFeedbackSeparated();
     };
 
-    // دمج ذكي: لو الحرفي مسجل مسبقاً يحدث نفس الكارت ويمسح طلب التكرار، ولو جديد ينشره
     window.approveWorker = async function(id) {
       try {
         const pendingRef = doc(db, "workers", id);
@@ -1207,7 +1431,8 @@ https://azwetna.web.app/#feedback
         }
       }
       alert('✓ تم اعتماد التقييم بنجاح!');
-      loadPendingRatings();
+      await loadPendingRatings();
+      await loadWorkers();
     };
 
     document.getElementById('addCategoryForm').addEventListener('submit', async (e) => {
@@ -1215,6 +1440,13 @@ https://azwetna.web.app/#feedback
       const id = document.getElementById('cId').value.trim().toLowerCase();
       const name = document.getElementById('cName').value.trim();
       const icon = document.getElementById('cIcon').value.trim();
+
+      const dupCat = cachedCategories.find(c => (c.id || "").toLowerCase() === id || normalizeArabicName(c.name) === normalizeArabicName(name));
+      if (dupCat) {
+        alert(`⚠️ القسم ده موجود بالفعل! (${dupCat.icon || ''} ${dupCat.name} — ID: ${dupCat.id})`);
+        return;
+      }
+
       await addDoc(collection(db, "categories"), { id, name, icon, createdAt: serverTimestamp() });
       e.target.reset();
       alert('تمت إضافة القسم بنجاح!');
@@ -1223,15 +1455,53 @@ https://azwetna.web.app/#feedback
 
     document.getElementById('addWorkerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      // 1. فحص طول الأرقام (11 رقم)
+      const p1Check = updatePhoneHint(document.getElementById('mPhone'), document.getElementById('mPhoneHint'), { isRequired: true, allowLandline: false });
+      if (!p1Check.ok) {
+        alert(p1Check.msg);
+        document.getElementById('mPhone').focus();
+        return;
+      }
+
+      const p2Check = updatePhoneHint(document.getElementById('mPhone2'), document.getElementById('mPhone2Hint'), { isRequired: false, allowLandline: true });
+      if (!p2Check.ok) {
+        alert("الرقم الثاني: " + p2Check.msg);
+        document.getElementById('mPhone2').focus();
+        return;
+      }
+
       const catSelect = document.getElementById('mCategory');
       const selectedOpt = catSelect.options[catSelect.selectedIndex];
       const icon = selectedOpt.getAttribute('data-icon') || '🛠️';
       const name = document.getElementById('mName').value.trim();
       const category = catSelect.value;
-      const phone = toEnglishDigits(document.getElementById('mPhone').value.trim()).replace(/[^0-9]/g, '');
+      const phone = p1Check.clean;
+      const phone2 = p2Check.clean;
+
+      // 2. فحص التكرار (رقم أو اسم)
+      const dup = findDuplicateWorkers({ name, phone, phone2, category });
+      renderDuplicateBox(document.getElementById('addDuplicateAlert'), dup);
+
+      if (dup.sameTwoPhones) {
+        alert("⚠️ الرقم الأساسي والرقم الثاني متطابقين! امسحي الرقم الثاني لو هو نفس الرقم.");
+        return;
+      }
+
+      if (dup.phoneMatches.length > 0) {
+        const m = dup.phoneMatches[0];
+        if (!confirm(`🚨 تنبيه تكرار رقم!\nالرقم ده متسجل بالفعل باسم: (${m.name})\nالتخصص: ${m.job || "—"} | المنطقة: ${m.area || "—"}\nالحالة: ${m._sourceLabel}\n\nهل متأكدة إنك عاوزة تضيفيه تاني رغم التكرار؟`)) {
+          return;
+        }
+      } else if (dup.nameMatches.length > 0) {
+        const m = dup.nameMatches[0];
+        if (!confirm(`⚠️ تنبيه تشابه اسم!\nفيه حد متسجل بالفعل باسم مشابه: (${m.name})\nالتخصص: ${m.job || "—"} | التليفون: ${m.phone || "—"}\n\nهل ده شخص مختلف وعاوزة تكملي الإضافة؟`)) {
+          return;
+        }
+      }
+
       const phone1Call = document.getElementById('mP1Call').checked;
       const phone1Wa = document.getElementById('mP1Wa').checked;
-      const phone2 = toEnglishDigits(document.getElementById('mPhone2').value.trim()).replace(/[^0-9]/g, '');
       const phone2Call = phone2 ? document.getElementById('mP2Call').checked : false;
       const phone2Wa = phone2 ? document.getElementById('mP2Wa').checked : false;
       const area = document.getElementById('mArea').value.trim();
@@ -1262,6 +1532,11 @@ https://azwetna.web.app/#feedback
         e.target.reset();
         adminBase64Card = "";
         document.getElementById('mPhotoPreviewBox').style.display = 'none';
+        document.getElementById('mPhoneHint').textContent = "";
+        document.getElementById('mPhone2Hint').textContent = "";
+        document.getElementById('mPhone').style.borderColor = "#cbd5e1";
+        document.getElementById('mPhone2').style.borderColor = "#cbd5e1";
+        document.getElementById('addDuplicateAlert').style.display = "none";
         alert('تم نشر الحرفي في الدليل السحابي بنجاح!');
         switchTab('workersTab', document.getElementById('btnTabWorkers'));
         await loadWorkers();
