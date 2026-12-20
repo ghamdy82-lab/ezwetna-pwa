@@ -1,13 +1,12 @@
-const CACHE_NAME = 'ezwetna-v43';
+const CACHE_NAME = 'ezwetna-v53';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/register.html',
-  '/admin.html',
-  '/style.css?v=4.3',
-  '/app.js?v=4.3',
+  '/style.css?v=5.3',
+  '/i18n.js?v=5.3',
+  '/app.js?v=5.3',
   '/manifest.json',
-  '/admin-manifest.json',
   '/icons/logo.png.png'
 ];
 
@@ -18,7 +17,7 @@ self.addEventListener('install', (event) => {
       for (const asset of STATIC_ASSETS) {
         try {
           await cache.add(asset);
-        } catch (err) {}
+        } catch (_) {}
       }
     })
   );
@@ -26,27 +25,30 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (url.origin !== location.origin) return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  // الشبكة أولاً لكل الملفات لضمان ظهور أي تحديث فوراً، والكاش يشتغل عند انقطاع الإنترنت فقط
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (url.pathname.includes('admin.html')) return;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(req))
   );
 });

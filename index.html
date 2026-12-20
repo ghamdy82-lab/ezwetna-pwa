@@ -5,131 +5,161 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>عَزْوَتْنَا | دليل خدمات وأهالي التجمعات والقطامية</title>
 
-  <meta name="description" content="دليل خدمات وأهالي التجمع الخامس والتجمع الثالث والقطامية - تواصل مع أمهر الحرفيين ومقدمي الخدمات الموثوقين في منطقتك مباشرة بدون وسيط.">
+  <meta name="description" content="دليل خدمات وأهالي التجمع الخامس والتجمع الثالث والقطامية - تواصل مع أفضل الحرفيين ومقدمي الخدمات والأنشطة الموثوقين في منطقتك مباشرة بدون وسيط.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://azwetna.web.app/">
   <meta property="og:title" content="منصة عَزْوَتْنَا | دليل خدمات التجمعات والقطامية">
-  <meta property="og:description" content="تواصل مع أمهر الصنايعية ومقدمي الخدمات الموثوقين في التجمع الخامس والتجمع الثالث والقطامية مباشرة بتقييمات الجيران الحقيقية وبدون وسيط.">
+  <meta property="og:description" content="تواصل مع أفضل مقدمي الخدمات والحرفيين والأنشطة الموثوقين في التجمع الخامس والتجمع الثالث والقطامية مباشرة بتقييمات الجيران الحقيقية وبدون وسيط.">
   <meta property="og:image" content="https://azwetna.web.app/icons/logo.png.png">
-  <meta name="theme-color" content="#0f4c5c">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="عَزْوَتْنَا">
   <link rel="apple-touch-icon" href="icons/logo.png.png">
 
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="stylesheet" href="style.css?v=5.3">
   <link rel="manifest" href="manifest.json">
+  <script src="i18n.js?v=5.3"></script>
 </head>
 <body>
 
+  <!-- Toast إشعارات لطيف -->
+  <div id="azToast" class="az-toast" role="status" aria-live="polite"></div>
+
+  <!-- الهيدر الفاتح الهادئ والثابت -->
   <header class="app-header">
     <div class="header-container">
       <a href="index.html" class="brand-section">
         <img src="icons/logo.png.png" alt="لوجو عزوتنا" class="brand-logo">
         <div>
-          <h1 class="brand-title">عَزْوَتْنَا</h1>
-          <span class="brand-sub">دليل خدمات التجمعات والقطامية</span>
+          <h1 class="brand-title" data-i18n="brand_title">عَزْوَتْنَا</h1>
+          <span class="brand-sub" data-i18n="brand_sub">دليل خدمات التجمعات والقطامية</span>
         </div>
       </a>
-      
+
       <div class="header-actions">
-        <button id="openPlatformReviewsBtn" type="button" style="background: rgba(255, 255, 255, 0.15); color: #FFD166; border: 1px solid rgba(255, 209, 102, 0.45); padding: 5px 12px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 0.76rem; display: inline-flex; align-items: center; gap: 5px;">
-          <i class="fa-solid fa-star"></i> آراء الجيران
+        <button id="langToggleBtn" type="button" class="hdr-pill-btn" aria-label="تغيير اللغة / Switch language">
+          <i class="fa-solid fa-globe" style="color: var(--primary);"></i>
+          <span data-i18n="lang_btn">EN</span>
         </button>
 
-        <button id="installAppBtn" style="display: none; background: #FFD166; color: #073B4C; border: none; padding: 5px 11px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 0.76rem;">
-          تثبيت التطبيق 📲
+        <button id="openPlatformReviewsBtn" type="button" class="hdr-pill-btn hdr-reviews-btn">
+          <i class="fa-solid fa-star" style="color:#f59e0b;"></i>
+          <span data-i18n="nav_reviews">آراء الجيران</span>
+        </button>
+
+        <button id="installAppBtn" type="button" class="hdr-pill-btn hdr-install-btn" style="display: none;">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="btn_install">تثبيت</span>
         </button>
       </div>
-    </div>
-    
-    <!-- شريط التنويه يظهر كاملاً -->
-    <div class="disclaimer-banner">
-      <i class="fa-solid fa-shield-cat" style="margin-left: 3px;"></i>
-      <strong>تنويه:</strong> "عَزْوَتْنَا" دليل مجاني لتسهيل التواصل المباشر بين الجيران والحرفيين في التجمعات والقطامية دون مسؤولية فنية أو قانونية.
-    </div>
-
-    <div id="searchDropdownBar" class="search-dropdown-bar">
-      <div class="search-input-box">
-        <i class="fa-solid fa-magnifying-glass" style="color: #64748b; margin-left: 6px;"></i>
-        <input type="search" id="searchInput" placeholder="ابحث بالاسم، المهنة، أو المنطقة (النرجس، المحلية الأولى)..." autocomplete="off">
-      </div>
-      <button type="button" id="closeSearchBtn" class="search-close-btn" title="إغلاق البحث">✕</button>
     </div>
   </header>
 
   <main>
-    <div id="addressPromptBanner" class="address-prompt-banner">
-      <div style="line-height: 1.4;">
-        📍 <strong>عاوز يظهرلك الأقرب لبيتك الأول؟</strong> سجّل منطقتك في التجمع أو القطامية من هنا.
-      </div>
-      <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-        <button type="button" id="openAddressSetupBtn" style="background: var(--primary); color: #fff; border: none; padding: 5px 11px; border-radius: 16px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
-          تحديد منطقتي
-        </button>
-        <button type="button" id="dismissAddressPromptBtn" style="background: none; border: none; color: #0f4c5c; font-size: 0.95rem; cursor: pointer; padding: 2px 4px;">✕</button>
-      </div>
-    </div>
+    <!-- منطقة البحث وفلتر المنطقة المريحة (ظاهرة مباشرة في الهوم) -->
+    <section class="hero-controls-wrap">
+      <div class="search-row-modern">
+        <div class="search-box-modern">
+          <i class="fa-solid fa-magnifying-glass" style="color: #64748b; font-size: 0.9rem;"></i>
+          <input type="search" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="ابحث بالاسم، المهنة، أو المنطقة (سباك، أكل بيتي، سمسار، النرجس...)" autocomplete="off">
+          <button type="button" id="clearSearchBtn" class="search-clear-x" aria-label="مسح البحث">✕</button>
+        </div>
 
-    <div id="smartReviewBanner" class="smart-review-banner">
-      <div style="font-size: 0.8rem; color: #78350f; line-height: 1.4;">
-        🤝 تواصلت مع <strong id="smartReviewWorkerName"></strong>؟ فيد جيرانك وقيّم تجربتك!
+        <select id="areaQuickFilter" class="area-select-modern" aria-label="فلترة حسب المنطقة">
+          <option value="all" data-i18n="area_all">📍 كل المناطق</option>
+          <option value="tagamoa5" data-i18n="area_t5">التجمع الخامس</option>
+          <option value="tagamoa3" data-i18n="area_t3">التجمع الثالث</option>
+          <option value="katameya" data-i18n="area_kat">القطامية</option>
+        </select>
       </div>
-      <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-        <button type="button" id="smartReviewBtn" style="background: var(--accent); color: #fff; border: none; padding: 5px 11px; border-radius: 18px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
-          ⭐ قيّمه الآن
-        </button>
-        <button type="button" id="dismissSmartReviewBtn" style="background: none; border: none; color: #92400e; font-size: 1rem; cursor: pointer; padding: 2px 6px;">✕</button>
-      </div>
-    </div>
 
+      <!-- تنبيه خفيف غير ثابت وممكن يتقفل -->
+      <div id="subtleTrustBar" class="subtle-trust-bar">
+        <div>
+          <i class="fa-solid fa-shield-halved"></i>
+          <span data-i18n="disclaimer_short">دليل مجاني يربط أهالي التجمعات والقطامية بمقدمي الخدمات مباشرة بدون وسيط أو مسؤولية قانونية.</span>
+        </div>
+        <button type="button" id="dismissTrustBarBtn" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:0.85rem; padding:0 4px;" aria-label="إخفاء">✕</button>
+      </div>
+
+      <!-- بانر تحديد المنطقة الذكي -->
+      <div id="addressPromptBanner" class="address-prompt-banner">
+        <div style="line-height: 1.4;">
+          📍 <span data-i18n="addr_prompt">عاوز يظهرلك الأقرب لبيتك الأول؟ سجّل منطقتك في ثانية.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <button type="button" id="openAddressSetupBtn" style="background: var(--primary); color: #fff; border: none; padding: 5px 11px; border-radius: 14px; font-size: 0.74rem; font-weight: 700; cursor: pointer;" data-i18n="addr_btn">
+            تحديد منطقتي
+          </button>
+          <button type="button" id="dismissAddressPromptBtn" style="background: none; border: none; color: #0f4c5c; font-size: 0.92rem; cursor: pointer; padding: 2px 4px;">✕</button>
+        </div>
+      </div>
+
+      <!-- بانر التقييم الذكي بعد التواصل -->
+      <div id="smartReviewBanner" class="smart-review-banner">
+        <div style="font-size: 0.79rem; line-height: 1.4;">
+          🤝 <span data-i18n="smart_rev_pre">تواصلت مع</span> <strong id="smartReviewWorkerName"></strong><span data-i18n="smart_rev_post">؟ فيد جيرانك وقيّم تجربتك!</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <button type="button" id="smartReviewBtn" style="background: var(--accent); color: #fff; border: none; padding: 5px 11px; border-radius: 14px; font-size: 0.74rem; font-weight: 700; cursor: pointer;" data-i18n="smart_rev_btn">
+            ⭐ قيّمه الآن
+          </button>
+          <button type="button" id="dismissSmartReviewBtn" style="background: none; border: none; color: #92400e; font-size: 0.95rem; cursor: pointer; padding: 2px 6px;">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط التصنيفات السريع -->
     <div class="categories-bar-wrapper" id="categoriesBar">
-      <button class="cat-pill active" data-cat="all">الكل</button>
+      <button class="cat-pill active" data-cat="all" data-i18n="cat_all">الكل</button>
     </div>
 
+    <!-- عنوان القسم الحالي وعدد النتائج -->
     <div id="activeCategoryHeader" class="active-cat-header">
-      <span id="activeCatTitleText">📋 جميع التخصصات</span>
+      <span id="activeCatTitleText" data-i18n="hdr_all">📋 جميع التخصصات والأنشطة</span>
       <span id="activeCatCountText" style="color: #64748b; font-size: 0.75rem;"></span>
     </div>
 
+    <!-- شبكة الكروت الموحّدة -->
     <div id="workersList" class="providers-grid">
-      <div style="text-align: center; padding: 40px; color: #64748b; grid-column: 1/-1;">
+      <div style="text-align: center; padding: 40px; color: #64748b; grid-column: 1/-1;" data-i18n="loading">
         جارٍ تحميل الدليل...
       </div>
     </div>
 
     <div id="loadMoreContainer" class="load-more-container" style="display: none;">
-      <button type="button" id="loadMoreBtn" class="load-more-btn">عرض باقي الحرفيين 👇</button>
+      <button type="button" id="loadMoreBtn" class="load-more-btn">عرض المزيد 👇</button>
     </div>
   </main>
 
-  <!-- الفوتر الاحترافي الموجي بنفس لون التطبيق -->
+  <!-- الفوتر الاحترافي الموجي الموحد باسم Webify Solutions -->
   <div class="wave-footer-wrapper">
     <svg class="footer-wave-svg" viewBox="0 0 1440 48" preserveAspectRatio="none">
       <path d="M0,32 C360,0 1080,48 1440,16 L1440,48 L0,48 Z"></path>
     </svg>
 
-    <footer class="official-footer" style="padding-bottom: 86px;">
+    <footer class="official-footer" style="padding-bottom: 84px;">
       <div class="footer-grid">
         <div class="footer-col">
           <h4>
             <img src="icons/logo.png.png" alt="عزوتنا" style="width:26px; height:26px; border-radius:7px; background:#fff; padding:1px;">
-            منصة عَزْوَتْنَا
+            <span data-i18n="foot_about_title">منصة عَزْوَتْنَا</span>
           </h4>
-          <p>
-            دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل الحرفيين ومقدمي الخدمات الموثوقين مباشرة بدون وسيط.
+          <p data-i18n="foot_about_desc">
+            دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل مقدمي الخدمات والحرفيين والأنشطة مباشرة بدون وسيط.
           </p>
         </div>
 
         <div class="footer-col">
-          <h4>روابط سريعة</h4>
+          <h4 data-i18n="foot_links_title">روابط سريعة</h4>
           <ul class="footer-links-list">
-            <li><button type="button" onclick="document.getElementById('navCatsBtn').click()"><i class="fa-solid fa-table-cells-large"></i> تصفح جميع الأقسام</button></li>
-            <li><a href="register.html"><i class="fa-solid fa-user-plus"></i> سجّل نشاطك أو مهنتك مجاناً</a></li>
-            <li><button type="button" onclick="document.getElementById('openPlatformReviewsBtn').click()"><i class="fa-solid fa-star"></i> آراء وتقييمات الجيران</button></li>
-            <li><button type="button" onclick="document.getElementById('openSugModalBtn').click()"><i class="fa-solid fa-envelope"></i> إرسال مقترح أو شكوى</button></li>
+            <li><button type="button" onclick="document.getElementById('navCatsBtn').click()"><i class="fa-solid fa-table-cells-large"></i> <span data-i18n="foot_link_cats">تصفح جميع الأقسام</span></button></li>
+            <li><a href="register.html"><i class="fa-solid fa-user-plus"></i> <span data-i18n="foot_link_join">سجّل نشاطك أو مهنتك مجاناً</span></a></li>
+            <li><button type="button" onclick="document.getElementById('openPlatformReviewsBtn').click()"><i class="fa-solid fa-star"></i> <span data-i18n="foot_link_rev">آراء وتقييمات الجيران</span></button></li>
+            <li><button type="button" onclick="document.getElementById('openSugModalBtn').click()"><i class="fa-solid fa-envelope"></i> <span data-i18n="foot_link_sug">إرسال مقترح أو شكوى</span></button></li>
           </ul>
         </div>
 
@@ -139,196 +169,230 @@
               <i class="fa-solid fa-code" style="color:#FFD166;"></i> Design &amp; Development
             </h4>
             <p style="font-size:0.75rem; color:#e2f1f3; line-height: 1.55; margin-bottom: 6px;">
-              Designed &amp; Developed by <strong style="color:#ffffff;">Eng. Taghreed Hamdy</strong> — Founder of <span style="color:#FFD166; font-weight:800;">Webify Solutions</span> (Web &amp; UI/UX Solutions).
+              Designed &amp; Developed by <span style="color:#FFD166; font-weight:800;">Webify Solutions</span> (Web, Apps &amp; UI/UX Solutions).
             </p>
-            <p dir="rtl" style="font-size:0.74rem; color:#FFD166; font-weight:700; margin:0 0 10px; text-align:right;">
-              عاوز موقع أو تطبيق ذكي زي ده لمشروعك؟ تواصل معايا مباشرة 👇
+            <p style="font-size:0.74rem; color:#FFD166; font-weight:700; margin:0 0 10px;" data-i18n="foot_dev_cta">
+              عاوز موقع أو تطبيق ذكي زي ده لمشروعك؟ تواصل معانا مباشرة 👇
             </p>
-            
-            <div class="dev-social-row" style="flex-wrap: wrap; gap: 8px; align-items: center;">
-              <a href="https://wa.me/201080982618?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%AA%D8%BA%D8%B1%D9%8A%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7)%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp: 01080982618" aria-label="WhatsApp">
+
+            <div class="dev-social-row">
+              <a href="https://wa.me/201080982618?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20Webify%20Solutions%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%28%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7%29%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D9%8A." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp — Webify Solutions (01080982618)" aria-label="WhatsApp Webify Solutions">
                 <i class="fa-brands fa-whatsapp"></i>
               </a>
-              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook Page — Webify Solutions" aria-label="Facebook">
+              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook — Webify Solutions" aria-label="Facebook Webify Solutions">
                 <i class="fa-brands fa-facebook-f"></i>
               </a>
-              <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn Profile" aria-label="LinkedIn">
+              <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn — Webify Solutions" aria-label="LinkedIn Webify Solutions">
                 <i class="fa-brands fa-linkedin-in"></i>
               </a>
-              <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub Portfolio" aria-label="GitHub">
+              <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub — Webify Solutions" aria-label="GitHub Webify Solutions">
                 <i class="fa-brands fa-github"></i>
               </a>
-              <a href="mailto:ghamdy82@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" class="dev-icon-btn" title="Email: ghamdy82@gmail.com" aria-label="Email" style="background:#FFD166; color:#0f4c5c; width:auto; padding:0 12px; border-radius:999px; font-size:0.73rem; font-weight:800; gap:6px; text-decoration:none;">
+              <a href="mailto:ghamdy82@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%E2%80%94%20Webify%20Solutions" class="dev-icon-btn" title="Email — Webify Solutions" aria-label="Email Webify Solutions" style="background:#FFD166; color:#0f4c5c !important; width:auto; padding:0 12px; border-radius:999px; font-size:0.73rem; font-weight:800; gap:6px;">
                 <i class="fa-solid fa-envelope"></i>
-                <span>ghamdy82@gmail.com</span>
+                <span data-i18n="foot_email">راسلنا بالإيميل</span>
               </a>
             </div>
           </div>
         </div>
       </div>
 
-      <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | Webify Solutions</p>
+      <p class="copyright-title" data-i18n="foot_copy">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | Webify Solutions</p>
     </footer>
   </div>
 
-  <!-- الزرار العائم لتقييم المنصة أو إرسال مقترح/شكوى -->
-  <button type="button" id="openSugModalBtn" style="position: fixed; background-color: var(--accent); color: white; padding: 9px 16px; border-radius: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); font-weight: bold; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.82rem;">
-    ⭐ قيّم المنصة / مقترح
+  <!-- الزرار العائم لتقييم المنصة أو إرسال مقترح -->
+  <button type="button" id="openSugModalBtn" style="position: fixed; background-color: var(--accent); color: white; padding: 9px 15px; border-radius: 30px; box-shadow: 0 4px 14px rgba(0,0,0,0.2); font-weight: bold; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.8rem;">
+    <span data-i18n="fab_feedback">⭐ قيّم / مقترح</span>
   </button>
 
+  <!-- نافذة تفاصيل مقدم الخدمة (كل التفاصيل + نسخ الرقم + بعت إيصال تحويل + الكارت + إبلاغ) -->
+  <div id="workerDetailsModal" class="details-sheet-overlay">
+    <div class="details-sheet-card">
+      <div class="modal-drag-handle"></div>
+      <div id="workerDetailsContent"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إبلاغ عن مشكلة / رقم لا يرد -->
+  <div id="reportModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; z-index: 99998; padding: 16px; backdrop-filter: blur(3px);">
+    <div style="background: #fff; width: 100%; max-width: 400px; border-radius: 18px; padding: 20px; position: relative;">
+      <button type="button" onclick="window.closeAzModal && window.closeAzModal('reportModal', false)" style="position: absolute; top: 14px; inset-inline-end: 14px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: #475569;">✕</button>
+      <h3 style="margin: 0 0 4px; color: #b91c1c; font-size: 1rem;" data-i18n="report_title">🚩 إبلاغ عن مشكلة في الكارت</h3>
+      <p id="reportWorkerLabel" style="margin: 0 0 12px; font-size: 0.8rem; color: #64748b;"></p>
+      <form id="reportWorkerForm">
+        <input type="hidden" id="reportWorkerId">
+        <input type="hidden" id="reportWorkerName">
+        <div style="margin-bottom: 10px;">
+          <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;" data-i18n="report_reason_lbl">سبب البلاغ:</label>
+          <select id="reportReason" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.84rem; background:#fff;">
+            <option value="الرقم لا يرد / مغلق باستمرار" data-i18n="report_r1">الرقم لا يرد / مغلق باستمرار</option>
+            <option value="الرقم خطأ أو غير متاح" data-i18n="report_r2">الرقم خطأ أو غير متاح</option>
+            <option value="سوء تعامل أو عدم التزام بالمواعيد" data-i18n="report_r3">سوء تعامل أو عدم التزام بالمواعيد</option>
+            <option value="بيانات غير صحيحة أو سبب آخر" data-i18n="report_r4">بيانات غير صحيحة أو سبب آخر</option>
+          </select>
+        </div>
+        <textarea id="reportNote" rows="2" data-i18n-placeholder="report_note_ph" placeholder="تفاصيل إضافية (اختياري)..." style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:10px; font-size:0.84rem; resize:none; margin-bottom:12px;"></textarea>
+        <button type="submit" id="submitReportBtn" style="width:100%; padding:10px; background:#dc2626; color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;" data-i18n="report_submit">إرسال البلاغ للإدارة</button>
+      </form>
+    </div>
+  </div>
+
   <!-- نافذة شبكة كل الأقسام (Grid Modal) -->
-  <div id="allCategoriesModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 12px; backdrop-filter: blur(4px);">
-    <div style="background: #fff; width: 100%; max-width: 480px; border-radius: 20px; padding: 16px; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.25);">
+  <div id="allCategoriesModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.68); display: none; align-items: center; justify-content: center; z-index: 99995; padding: 12px; backdrop-filter: blur(4px);">
+    <div style="background: #fff; width: 100%; max-width: 480px; border-radius: 20px; padding: 16px; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.22);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h3 id="allCatsModalTitle" style="margin: 0; color: var(--primary); font-size: 1rem;">⊞ جميع أقسام الدليل</h3>
-        <button type="button" onclick="document.getElementById('allCategoriesModal').style.display='none'" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; color: #475569;">✕</button>
+        <h3 id="allCatsModalTitle" style="margin: 0; color: var(--primary); font-size: 1rem;" data-i18n="modal_cats_title">⊞ جميع أقسام الدليل</h3>
+        <button type="button" onclick="window.closeAzModal && window.closeAzModal('allCategoriesModal', false)" style="background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.05rem; cursor: pointer; color: #475569;">✕</button>
       </div>
       <div id="allCategoriesGrid" class="cat-grid-container"></div>
     </div>
   </div>
 
-  <!-- نافذة اختيار الرقم عند وجود رقمين للحرفي -->
-  <div id="contactChooserModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px; backdrop-filter: blur(3px);">
-    <div style="background: #fff; width: 100%; max-width: 360px; border-radius: 18px; padding: 20px; text-align: center; position: relative;">
-      <button type="button" onclick="document.getElementById('contactChooserModal').style.display='none'" style="position: absolute; top: 14px; left: 14px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; cursor: pointer; color: #475569;">✕</button>
+  <!-- نافذة اختيار الرقم (مع نسخ الرقم بضغطة واحدة) -->
+  <div id="contactChooserModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.68); display: none; align-items: center; justify-content: center; z-index: 99996; padding: 16px; backdrop-filter: blur(3px);">
+    <div style="background: #fff; width: 100%; max-width: 370px; border-radius: 18px; padding: 20px; text-align: center; position: relative;">
+      <button type="button" onclick="window.closeAzModal && window.closeAzModal('contactChooserModal', false)" style="position: absolute; top: 14px; inset-inline-end: 14px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; cursor: pointer; color: #475569;">✕</button>
       <h3 id="chooserModalTitle" style="margin: 0 0 6px; color: var(--primary); font-size: 1rem;">اختر الرقم للتواصل</h3>
       <p id="chooserModalSub" style="margin: 0 0 14px; font-size: 0.8rem; color: #64748b;"></p>
       <div id="chooserButtonsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
   </div>
 
-  <!-- نافذة عرض وتحميل كارت الحرفي -->
-  <div id="cardViewerModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px; backdrop-filter: blur(4px);">
+  <!-- نافذة عرض وتحميل الكارت / المنيو -->
+  <div id="cardViewerModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: none; align-items: center; justify-content: center; z-index: 99997; padding: 16px; backdrop-filter: blur(4px);">
     <div style="background: #fff; width: 100%; max-width: 440px; border-radius: 18px; padding: 20px; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.3);">
-      <button type="button" onclick="document.getElementById('cardViewerModal').style.display='none'" style="position: absolute; top: 14px; left: 14px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; color: #475569;">✕</button>
-      <h3 id="cardModalTitle" style="margin: 0 0 12px; color: var(--primary); font-size: 1.05rem;">🪪 كارت الحرفي</h3>
+      <button type="button" onclick="window.closeAzModal && window.closeAzModal('cardViewerModal', false)" style="position: absolute; top: 14px; inset-inline-end: 14px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.05rem; cursor: pointer; color: #475569;">✕</button>
+      <h3 id="cardModalTitle" style="margin: 0 0 12px; color: var(--primary); font-size: 1.02rem;">🪪 الكارت / المنيو</h3>
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; margin-bottom: 14px;">
-        <img id="cardModalImg" src="" alt="كارت الحرفي" style="width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; display: block;">
+        <img id="cardModalImg" src="" alt="صورة الكارت أو المنيو" style="width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; display: block;">
       </div>
-      <a id="downloadCardBtn" href="#" download="كارت-عزوتنا.jpg" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: var(--primary); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 0.9rem;">
-        <i class="fa-solid fa-download"></i> حفظ الكارت على الموبايل
+      <a id="downloadCardBtn" href="#" download="azwetna-card.jpg" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: var(--primary); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 0.88rem;">
+        <i class="fa-solid fa-download"></i> <span data-i18n="det_view_card">حفظ الصورة على الموبايل</span>
       </a>
     </div>
   </div>
 
-  <!-- نافذة تسجيل الدخول الإلزامية -->
+  <!-- نافذة تسجيل الدخول للتقييم -->
   <div id="loginModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px;">
-    <div style="background: #fff; width: 100%; max-width: 380px; border-radius: 16px; padding: 30px 24px; text-align: center; position: relative;">
-      <button type="button" onclick="document.getElementById('loginModal').style.display='none'" style="position: absolute; top: 16px; left: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
-      <img src="icons/logo.png.png" style="width: 60px; border-radius: 12px; margin-bottom: 12px;" alt="لوجو عزوتنا">
-      <h3 style="margin: 0 0 8px; color: var(--primary);">سجل دخولك كجار</h3>
-      <p style="margin: 0 0 20px; font-size: 0.85rem; color: var(--text-muted);">عشان نحافظ على مصداقية عزوتنا ونمنع التقييمات الوهمية، برجاء تسجيل الدخول بخطوة واحدة.</p>
-      <button id="googleLoginBtn" style="width: 100%; padding: 12px; background: #fff; color: #333; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+    <div style="background: #fff; width: 100%; max-width: 380px; border-radius: 18px; padding: 28px 22px; text-align: center; position: relative;">
+      <button type="button" onclick="window.closeAzModal && window.closeAzModal('loginModal', false)" style="position: absolute; top: 14px; inset-inline-end: 14px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
+      <img src="icons/logo.png.png" style="width: 58px; border-radius: 14px; margin-bottom: 12px;" alt="لوجو عزوتنا">
+      <h3 style="margin: 0 0 8px; color: var(--primary);" data-i18n="modal_login_h3">سجّل دخولك كجار</h3>
+      <p style="margin: 0 0 20px; font-size: 0.84rem; color: var(--text-muted);" data-i18n="modal_login_p">عشان نحافظ على مصداقية عزوتنا ونمنع التقييمات الوهمية، برجاء تسجيل الدخول بخطوة واحدة.</p>
+      <button id="googleLoginBtn" type="button" style="width: 100%; padding: 12px; background: #fff; color: #333; border: 1px solid #cbd5e1; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 20px;" alt="Google">
-        المتابعة بحساب Google
+        <span data-i18n="modal_login_btn">المتابعة بحساب Google</span>
       </button>
     </div>
   </div>
 
-  <!-- نافذة تقييم المنصة -->
-  <div id="sugModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
-    <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 22px; position: relative;">
-      <button type="button" id="closeSugModalBtn" style="position: absolute; top: 16px; left: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
-      <h3 id="sugModalHeaderTitle" style="margin: 0 0 10px; color: var(--primary); font-size: 1.05rem;">⭐ تقييم منصة عزوتنا</h3>
+  <!-- نافذة تقييم المنصة / شكوى -->
+  <div id="sugModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; align-items: center; justify-content: center; z-index: 99994; padding: 16px;">
+    <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 22px; position: relative;">
+      <button type="button" id="closeSugModalBtn" style="position: absolute; top: 14px; inset-inline-end: 14px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="sugModalHeaderTitle" style="margin: 0 0 10px; color: var(--primary); font-size: 1.02rem;" data-i18n="sug_hdr_rate">⭐ تقييم منصة عزوتنا</h3>
 
       <div class="modal-mode-switch">
-        <button type="button" class="mode-switch-btn active" id="modePlatformRatingBtn">⭐ تقييم المنصة</button>
-        <button type="button" class="mode-switch-btn" id="modePlatformSugBtn">📩 شكوى أو مقترح</button>
+        <button type="button" class="mode-switch-btn active" id="modePlatformRatingBtn" data-i18n="sug_tab_rate">⭐ تقييم المنصة</button>
+        <button type="button" class="mode-switch-btn" id="modePlatformSugBtn" data-i18n="sug_tab_msg">📩 شكوى أو مقترح</button>
       </div>
 
       <form id="popupSugForm">
         <input type="hidden" id="feedbackEntryType" value="rating">
         <div id="platformStarsGroup" style="margin-bottom: 10px;">
-          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px; color:#334155;">تقييمك للمنصة:</label>
-          <select id="sugStars" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-size:0.85rem;">
-            <option value="5">⭐⭐⭐⭐⭐ (ممتازة جداً ومفيدة - 5)</option>
-            <option value="4">⭐⭐⭐⭐ (جيدة جداً - 4)</option>
-            <option value="3">⭐⭐⭐ (جيدة - 3)</option>
-            <option value="2">⭐⭐ (تحتاج تطوير - 2)</option>
-            <option value="1">⭐ (غير راضٍ - 1)</option>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px; color:#334155;" data-i18n="sug_stars_lbl">تقييمك للمنصة:</label>
+          <select id="sugStars" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; font-size:0.85rem;">
+            <option value="5" data-i18n="rate_s5">⭐⭐⭐⭐⭐ (ممتاز جداً - 5)</option>
+            <option value="4" data-i18n="rate_s4">⭐⭐⭐⭐ (جيد جداً - 4)</option>
+            <option value="3" data-i18n="rate_s3">⭐⭐⭐ (مرضي - 3)</option>
+            <option value="2" data-i18n="rate_s2">⭐⭐ (ضعيف - 2)</option>
+            <option value="1" data-i18n="rate_s1">⭐ (سيء - 1)</option>
           </select>
         </div>
         <div style="margin-bottom: 10px;">
-          <input type="tel" id="popupSugPhone" placeholder="رقم الواتساب للتواصل (اختياري)" dir="ltr" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; outline: none; text-align: right;">
+          <input type="tel" id="popupSugPhone" data-i18n-placeholder="rate_phone_ph" placeholder="رقم الواتساب للتواصل (اختياري)" dir="ltr" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.85rem; outline: none; text-align: start;">
         </div>
-        <textarea id="popupSugText" rows="3" placeholder="اكتب رأيك وتجربتك مع منصة عزوتنا ليظهر لجيرانك..." required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; outline: none; resize: none; margin-bottom: 12px; font-size:0.85rem;"></textarea>
-        <button type="submit" id="popupSugBtn" style="width: 100%; padding: 11px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;">إرسال تقييم المنصة</button>
+        <textarea id="popupSugText" rows="3" data-i18n-placeholder="sug_ph_rate" placeholder="اكتب رأيك وتجربتك مع منصة عزوتنا ليظهر لجيرانك..." required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; outline: none; resize: none; margin-bottom: 12px; font-size:0.85rem;"></textarea>
+        <button type="submit" id="popupSugBtn" style="width: 100%; padding: 11px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;" data-i18n="sug_btn_rate">إرسال تقييم المنصة</button>
       </form>
     </div>
   </div>
 
-  <!-- نافذة التقييم السريع للحرفي -->
-  <div id="ratingModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
-    <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 22px; position: relative;">
-      <button type="button" onclick="document.getElementById('ratingModal').style.display='none'" style="position: absolute; top: 16px; left: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
-      <h3 id="ratingWorkerTitle" style="margin: 0 0 4px; color: var(--primary); font-size: 1.05rem;">تقييم مقدم الخدمة</h3>
-      <p style="margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted);">تقييمك الأمين بيساعد جيرانك في التجمعات يختاروا صح ❤️</p>
+  <!-- نافذة التقييم السريع لمقدم الخدمة -->
+  <div id="ratingModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: none; align-items: center; justify-content: center; z-index: 99996; padding: 16px;">
+    <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 22px; position: relative;">
+      <button type="button" onclick="window.closeAzModal && window.closeAzModal('ratingModal', false)" style="position: absolute; top: 14px; inset-inline-end: 14px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="ratingWorkerTitle" style="margin: 0 0 4px; color: var(--primary); font-size: 1.02rem;">تقييم مقدم الخدمة</h3>
+      <p style="margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted);" data-i18n="rate_modal_sub">تقييمك الأمين بيساعد جيرانك في التجمعات يختاروا صح ❤️</p>
       <form id="submitRatingForm">
         <input type="hidden" id="rateWorkerId">
         <div style="margin-bottom: 10px;">
-          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">التقييم بالنجوم:</label>
-          <select id="rStars" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-size:0.86rem;">
-            <option value="5">⭐⭐⭐⭐⭐ (ممتاز جداً - 5)</option>
-            <option value="4">⭐⭐⭐⭐ (جيد جداً - 4)</option>
-            <option value="3">⭐⭐⭐ (مرضي - 3)</option>
-            <option value="2">⭐⭐ (ضعيف - 2)</option>
-            <option value="1">⭐ (سيء - 1)</option>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;" data-i18n="rate_stars_lbl">التقييم بالنجوم:</label>
+          <select id="rStars" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; font-size:0.86rem;">
+            <option value="5" data-i18n="rate_s5">⭐⭐⭐⭐⭐ (ممتاز جداً - 5)</option>
+            <option value="4" data-i18n="rate_s4">⭐⭐⭐⭐ (جيد جداً - 4)</option>
+            <option value="3" data-i18n="rate_s3">⭐⭐⭐ (مرضي - 3)</option>
+            <option value="2" data-i18n="rate_s2">⭐⭐ (ضعيف - 2)</option>
+            <option value="1" data-i18n="rate_s1">⭐ (سيء - 1)</option>
           </select>
         </div>
 
         <div style="margin-bottom: 10px;">
-          <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:6px; color:#475569;">اختار بضغطة سريعة (أو اكتب تجربتك تحت):</label>
+          <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:6px; color:#475569;" data-i18n="rate_tags_lbl">اختار بضغطة سريعة (أو اكتب تجربتك تحت):</label>
           <div class="quick-tags-wrap" id="quickTagsContainer">
-            <button type="button" class="quick-tag-chip" data-tag="مواعيده مظبوطة ⏰">مواعيده مظبوطة ⏰</button>
-            <button type="button" class="quick-tag-chip" data-tag="شغله نضيف وأمين ✨">شغله نضيف وأمين ✨</button>
-            <button type="button" class="quick-tag-chip" data-tag="أسعاره محترمة 💰">أسعاره محترمة 💰</button>
-            <button type="button" class="quick-tag-chip" data-tag="تعامل راقي ومحترم 🤝">تعامل راقي ومحترم 🤝</button>
-            <button type="button" class="quick-tag-chip" data-tag="استجابة سريعة 🚀">استجابة سريعة 🚀</button>
+            <button type="button" class="quick-tag-chip" data-i18n="tag_1">مواعيده مظبوطة ⏰</button>
+            <button type="button" class="quick-tag-chip" data-i18n="tag_2">شغله نضيف وأمين ✨</button>
+            <button type="button" class="quick-tag-chip" data-i18n="tag_3">أسعاره محترمة 💰</button>
+            <button type="button" class="quick-tag-chip" data-i18n="tag_4">تعامل راقي ومحترم 🤝</button>
+            <button type="button" class="quick-tag-chip" data-i18n="tag_5">استجابة سريعة 🚀</button>
           </div>
         </div>
 
         <div style="margin-bottom: 10px;">
-          <input type="tel" id="rPhone" placeholder="رقم الواتساب للتواصل (اختياري)" dir="ltr" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; text-align: right; font-size: 0.85rem;">
+          <input type="tel" id="rPhone" data-i18n-placeholder="rate_phone_ph" placeholder="رقم الواتساب للتواصل (اختياري)" dir="ltr" style="width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 10px; text-align: start; font-size: 0.85rem;">
         </div>
         <div style="margin-bottom: 14px;">
-          <textarea id="rComment" rows="2" placeholder="اضغط على الأزرار فوق أو اكتب تجربتك باختصار..." required style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; resize:none; font-size:0.85rem;"></textarea>
+          <textarea id="rComment" rows="2" data-i18n-placeholder="rate_comment_ph" placeholder="اضغط على الأزرار فوق أو اكتب تجربتك باختصار..." required style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:10px; resize:none; font-size:0.85rem;"></textarea>
         </div>
-        <button type="submit" id="submitRateBtn" style="width:100%; padding:11px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">إرسال التقييم للمراجعة</button>
+        <button type="submit" id="submitRateBtn" style="width:100%; padding:11px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;" data-i18n="rate_submit_btn">إرسال التقييم للمراجعة</button>
       </form>
     </div>
   </div>
 
   <!-- نافذة عرض آراء الجيران -->
-  <div id="viewReviewsModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 16px;">
-    <div style="background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 20px; position: relative; max-height: 80vh; display: flex; flex-direction: column;">
-      <button type="button" onclick="document.getElementById('viewReviewsModal').style.display='none'" style="position: absolute; top: 16px; left: 16px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
-      <h3 id="viewReviewsTitle" style="margin: 0 0 16px; color: var(--primary); font-size: 1.05rem; padding-right: 6px;">
-        <i class="fa-solid fa-star" style="color:#FFD166;"></i> آراء الجيران
+  <div id="viewReviewsModal" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; align-items: center; justify-content: center; z-index: 99997; padding: 16px;">
+    <div style="background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 20px; position: relative; max-height: 80vh; display: flex; flex-direction: column;">
+      <button type="button" onclick="window.closeAzModal && window.closeAzModal('viewReviewsModal', false)" style="position: absolute; top: 14px; inset-inline-end: 14px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #64748b;"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="viewReviewsTitle" style="margin: 0 0 14px; color: var(--primary); font-size: 1.02rem;">
+        <i class="fa-solid fa-star" style="color:#f59e0b;"></i> آراء الجيران
       </h3>
-      <div id="reviewsContainer" style="overflow-y: auto; flex: 1; padding-right: 5px;">
+      <div id="reviewsContainer" style="overflow-y: auto; flex: 1;">
         <div style="text-align: center; color: #64748b; padding: 20px;">جارٍ التحميل...</div>
       </div>
     </div>
   </div>
 
-  <!-- شريط التنقل السفلي / الجانبي (الأقسام نزل هنا في النص بشكل بارز) -->
+  <!-- شريط التنقل السفلي / الجانبي -->
   <nav class="bottom-nav" id="bottomNav">
-    <button class="nav-item" id="navSearchBtn" aria-label="بحث">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <span>بحث</span>
+    <button class="nav-item" id="navFavsBtn" aria-label="مفضلتي">
+      <div class="nav-fav-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span id="navFavsCountBadge" class="nav-fav-dot" style="display:none;">0</span>
+      </div>
+      <span data-i18n="nav_favs">مفضلتي</span>
     </button>
 
-    <button class="nav-item" id="navJoinBtn" aria-label="انضم كحرفي">
+    <button class="nav-item" id="navJoinBtn" aria-label="انضم كمقدم خدمة">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
         <circle cx="8.5" cy="7" r="4"></circle>
         <line x1="20" y1="8" x2="20" y2="14"></line>
         <line x1="23" y1="11" x2="17" y2="11"></line>
       </svg>
-      <span>انضمام</span>
+      <span data-i18n="nav_join">انضمام</span>
     </button>
 
     <button class="nav-item nav-cats-highlight" id="navCatsBtn" aria-label="جميع الأقسام">
@@ -338,7 +402,7 @@
         <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
         <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
       </svg>
-      <span>الأقسام</span>
+      <span data-i18n="nav_cats">الأقسام</span>
     </button>
 
     <button class="nav-item" id="navShareBtn" aria-label="مشاركة">
@@ -349,14 +413,14 @@
         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
       </svg>
-      <span>مشاركة</span>
+      <span data-i18n="nav_share">مشاركة</span>
     </button>
 
     <button class="nav-item profile-nav-btn" id="navProfileBtn" aria-label="حسابي">
       <div id="navAvatarContainer" style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; overflow: hidden; border: 2px solid transparent; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center;">
         <img id="navUserAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" style="width: 100%; height: 100%; object-fit: cover;" referrerpolicy="no-referrer" alt="">
       </div>
-      <span>حسابي</span>
+      <span data-i18n="nav_profile">حسابي</span>
     </button>
   </nav>
 
@@ -365,15 +429,15 @@
     <div class="profile-modal-content">
       <div class="modal-drag-handle"></div>
       <div class="modal-header">
-        <h3>حسابي ومنطقتي</h3>
+        <h3 data-i18n="modal_profile_h3">حسابي ومنطقتي</h3>
         <button class="modal-close-btn" id="closeProfileModal">&times;</button>
       </div>
       <div class="modal-body">
-        <div id="profileAuthBox" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; text-align: center;">
+        <div id="profileAuthBox" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; text-align: center;">
           <div id="profileLoggedInText" style="display: none; font-size: 0.84rem; color: #0f4c5c; font-weight: bold;"></div>
-          <button type="button" id="profileGoogleLoginBtn" style="width: 100%; padding: 9px; background: #fff; color: #333; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.84rem;">
+          <button type="button" id="profileGoogleLoginBtn" style="width: 100%; padding: 9px; background: #fff; color: #333; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.84rem;">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width: 18px;" alt="Google">
-            تسجيل الدخول بحساب Google
+            <span data-i18n="modal_login_btn">المتابعة بحساب Google</span>
           </button>
         </div>
 
@@ -381,25 +445,25 @@
           <div class="saved-profile-card">
             <div class="saved-profile-item">
               <span>📍</span>
-              <div><strong>منطقتي المسجلة:</strong> <span id="displaySavedAddress"></span></div>
+              <div><strong data-i18n="prof_saved_area_lbl">منطقتي المسجلة:</strong> <span id="displaySavedAddress"></span></div>
             </div>
             <div class="saved-profile-item">
               <span>📞</span>
-              <div><strong>رقم الواتساب:</strong> <span id="displaySavedPhone" dir="ltr"></span></div>
+              <div><strong data-i18n="prof_saved_phone_lbl">رقم الواتساب:</strong> <span id="displaySavedPhone" dir="ltr"></span></div>
             </div>
-            <p style="margin: 8px 0 0; font-size: 0.74rem; color: var(--primary);">✨ الدليل يرتب لك الحرفيين تلقائياً من الأقرب لمنطقتك.</p>
+            <p style="margin: 8px 0 0; font-size: 0.74rem; color: var(--primary);" data-i18n="prof_saved_note">✨ الدليل يرتّب لك الأقرب لمنطقتك تلقائياً.</p>
           </div>
           <div class="saved-profile-actions">
-            <button type="button" class="btn-edit-profile" id="editSavedProfileBtn">✏️ تعديل البيانات</button>
-            <button type="button" class="btn-clear-profile" id="clearSavedProfileBtn">🗑️ مسح البيانات</button>
+            <button type="button" class="btn-edit-profile" id="editSavedProfileBtn" data-i18n="prof_edit_btn">✏️ تعديل البيانات</button>
+            <button type="button" class="btn-clear-profile" id="clearSavedProfileBtn" data-i18n="prof_clear_btn">🗑️ مسح البيانات</button>
           </div>
         </div>
 
         <div id="profileFormView">
-          <p class="modal-hint">سجّل منطقتك في التجمع الخامس أو الثالث أو القطامية عشان الدليل يرتبلك الحرفيين والمحلات الأقرب لبيتك الأول!</p>
-          
+          <p class="modal-hint" data-i18n="modal_profile_hint">سجّل منطقتك في التجمع الخامس أو الثالث أو القطامية عشان الدليل يرتّبلك الأقرب لبيتك الأول!</p>
+
           <div class="input-group">
-            <label for="userSavedAddress">منطقتك في التجمعات / القطامية:</label>
+            <label for="userSavedAddress" data-i18n="modal_profile_addr_lbl">منطقتك في التجمعات / القطامية:</label>
             <input type="text" id="userSavedAddress" list="settlementZonesList" placeholder="مثال: النرجس، الحي الأول، المحلية الأولى...">
             <datalist id="settlementZonesList">
               <option value="التجمع الخامس - الحي الأول">
@@ -426,21 +490,21 @@
           </div>
 
           <div class="input-group">
-            <label for="userSavedPhone">رقم هاتفك (واتساب - اختياري):</label>
+            <label for="userSavedPhone" data-i18n="modal_profile_ph_lbl">رقم هاتفك (واتساب - اختياري):</label>
             <input type="tel" id="userSavedPhone" placeholder="01xxxxxxxxx" dir="ltr">
           </div>
 
-          <button class="btn-save-profile" id="saveProfileBtn">حفظ البيانات وترتيب الأقرب لبيتي</button>
+          <button class="btn-save-profile" id="saveProfileBtn" data-i18n="modal_profile_save">حفظ وترتيب الأقرب لبيتي</button>
         </div>
-        
+
         <div id="logoutSection" style="display: none;">
           <hr class="modal-divider">
-          <button class="btn-logout" id="logoutBtn">تسجيل الخروج من حساب Google</button>
+          <button class="btn-logout" id="logoutBtn" data-i18n="modal_profile_logout">تسجيل الخروج من حساب Google</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="app.js?v=4.3"></script>
+  <script type="module" src="app.js?v=5.3"></script>
 </body>
 </html>

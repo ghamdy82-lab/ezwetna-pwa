@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>انضم لمنظومة عزوتنا | تسجيل مقدم خدمة</title>
-  
+  <title>انضم لمنصة عزوتنا | تسجيل مقدم خدمة</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <link rel="stylesheet" href="style.css?v=4.3">
-  <meta name="theme-color" content="#0f4c5c">
+
+  <link rel="stylesheet" href="style.css?v=5.3">
+  <meta name="theme-color" content="#ffffff">
+  <script src="i18n.js?v=5.3"></script>
   <style>
-    /* إلغاء المسافة السفلية بتاعة شريط التنقل وإظهار الفوتر بالكامل في صفحة التسجيل */
     html, body { padding-bottom: 0 !important; }
     .official-footer { padding-bottom: 24px !important; }
-    @media (min-width: 992px) {
-      .footer-grid { padding-left: 0 !important; }
+    @media (min-width: 1024px) {
+      .footer-grid { padding-inline-start: 0 !important; }
     }
   </style>
 </head>
@@ -28,59 +28,64 @@
       <a href="index.html" class="brand">
         <img src="icons/logo.png.png" alt="لوجو عزوتنا" class="brand-logo">
         <div>
-          <h1 class="brand-title">عَزْوَتْنَا</h1>
-          <span class="brand-sub">دليل خدمات التجمعات والقطامية</span>
+          <h1 class="brand-title" data-i18n="brand_title">عَزْوَتْنَا</h1>
+          <span class="brand-sub" data-i18n="brand_sub">دليل خدمات التجمعات والقطامية</span>
         </div>
       </a>
-      <a href="index.html" class="back-link">
-        <i class="fa-solid fa-arrow-right"></i> رجوع للدليل
-      </a>
+      <div class="header-actions">
+        <button id="langToggleBtn" type="button" class="hdr-pill-btn">
+          <i class="fa-solid fa-globe" style="color: var(--primary);"></i>
+          <span data-i18n="lang_btn">EN</span>
+        </button>
+        <a href="index.html" class="back-link">
+          <i class="fa-solid fa-arrow-right"></i> <span data-i18n="back_to_dir">رجوع للدليل</span>
+        </a>
+      </div>
     </div>
   </header>
 
-  <main class="main-container" style="max-width: 680px; margin: 16px auto; padding: 0 12px;">
-    
+  <main style="max-width: 720px; margin: 16px auto; padding: 0 12px;">
     <div class="form-card">
-      <div style="text-align: center; margin-bottom: 14px;">
-        <h2 style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.2rem; color: #0f4c5c; margin: 0 0 4px 0;">
-          <span>🤝</span> انضم لعزوتنا في التجمعات والقطامية
+      <div style="text-align: center; margin-bottom: 16px;">
+        <h2 style="font-size: 1.18rem; color: var(--primary); margin: 0 0 6px 0;" data-i18n="reg_h2">
+          🤝 انضم لمنصة عَزْوَتْنَا
         </h2>
-        <p style="font-size: 0.82rem; color: #64748b; margin: 0;">
-          سجّل بياناتك علشان جيرانك في التجمع الخامس والثالث والقطامية يوصلولك مباشرة بدون وسيط.
+        <p style="font-size: 0.82rem; color: #64748b; margin: 0; line-height:1.5;" data-i18n="reg_sub">
+          سجّل نشاطك أو مهنتك مجاناً علشان جيرانك في التجمع الخامس والثالث والقطامية يوصلولك مباشرة بدون وسيط.
         </p>
       </div>
 
       <form id="craftsmanForm">
-        
         <div class="form-row-double">
           <div class="form-group">
-            <label>الاسم بالكامل (أو اسم الشهرة / المحل) *</label>
-            <input type="text" id="workerName" placeholder="مثلاً: الأسطى إبراهيم، سنتر الأمانة..." required>
+            <label data-i18n="reg_name_lbl">الاسم بالكامل (أو اسم المحل / النشاط) *</label>
+            <input type="text" id="workerName" placeholder="مثلاً: مطبخ أم يوسف، أ. كريم عقارات، م. إبراهيم..." required>
           </div>
 
           <div class="form-group">
-            <label>المهنة أو التخصص *</label>
+            <label data-i18n="reg_job_lbl">القسم أو التخصص *</label>
             <select id="workerJob" required>
-              <option value="" disabled selected>اختار مهنتك أو تخصصك *</option>
-              <option value="نجارة" data-icon="🪚">🪚 نجارة</option>
-              <option value="سباكة" data-icon="🚰">🚰 سباكة</option>
-              <option value="كهرباء" data-icon="⚡">⚡ كهرباء</option>
-              <option value="تكييفات" data-icon="❄️">❄️ تكييفات</option>
-              <option value="نقاشة" data-icon="🎨">🎨 نقاشة</option>
-              <option value="أطباء وعيادات" data-icon="🩺">🩺 أطباء وعيادات</option>
-              <option value="other" data-name="أخرى" data-icon="✨">➕ مهنة أخرى (غير موجودة بالقائمة)</option>
+              <option value="" disabled selected>اختار القسم أو التخصص *</option>
+              <option value="سباكة" data-name="سباكة" data-icon="🚰">🚰 سباكة</option>
+              <option value="كهرباء" data-name="كهرباء" data-icon="⚡">⚡ كهرباء</option>
+              <option value="نجارة" data-name="نجارة" data-icon="🪚">🪚 نجارة</option>
+              <option value="تكييفات" data-name="تكييفات" data-icon="❄️">❄️ تكييفات</option>
+              <option value="أكل بيتي" data-name="أكل بيتي" data-icon="🍲">🍲 أكل بيتي</option>
+              <option value="سماسرة وعقارات" data-name="سماسرة وعقارات" data-icon="🏡">🏡 سماسرة وعقارات</option>
+              <option value="أطباء وعيادات" data-name="أطباء وعيادات" data-icon="🩺">🩺 أطباء وعيادات</option>
+              <option value="other" data-name="أخرى" data-icon="✨">➕ تخصص / نشاط آخر (غير موجود بالقائمة)</option>
             </select>
           </div>
         </div>
 
-        <div id="customJobGroup" class="form-group" style="display: none; margin-bottom: 12px; background: #fff9e6; padding: 10px 12px; border-radius: 10px; border: 1px dashed #f59e0b;">
-          <label style="color: #b45309 !important;">✨ اكتب اسم مهنتك أو تخصصك الجديد بالتفصيل *</label>
-          <input type="text" id="customJobInput" placeholder="مثلاً: حدايد وبويات، كوافيرة، مكوجي، تحفيظ قرآن...">
+        <div id="customJobGroup" class="form-group" style="display: none; margin-bottom: 12px; background: #fffbeb; padding: 10px 12px; border-radius: 12px; border: 1px dashed #f59e0b;">
+          <label style="color: #b45309 !important;" data-i18n="reg_custom_lbl">✨ اكتب اسم مهنتك أو نشاطك الجديد بالتفصيل *</label>
+          <input type="text" id="customJobInput" placeholder="مثلاً: أكل بيتي، سمسار شقق، حدايد وبويات، كوافيرة، تحفيظ قرآن...">
         </div>
 
         <div class="form-row-double">
           <div class="form-group">
-            <label>رقم التليفون الأساسي *</label>
+            <label data-i18n="reg_p1_lbl">رقم التليفون الأساسي *</label>
             <input type="tel" id="workerPhone" placeholder="01xxxxxxxxx" dir="ltr" required>
             <small id="regPhone1Hint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
             <div class="phone-flags-row">
@@ -90,7 +95,7 @@
           </div>
 
           <div class="form-group">
-            <label>رقم تليفون تاني / أرضي (اختياري)</label>
+            <label data-i18n="reg_p2_lbl">رقم تليفون تاني / أرضي (اختياري)</label>
             <input type="tel" id="workerPhone2" placeholder="01xxxxxxxxx / 022xxxxxxx" dir="ltr">
             <small id="regPhone2Hint" style="display:block; font-size:0.74rem; font-weight:700; margin-top:3px;"></small>
             <div class="phone-flags-row">
@@ -102,7 +107,7 @@
 
         <div class="form-row-double">
           <div class="form-group">
-            <label>منطقتك في التجمعات / القطامية *</label>
+            <label data-i18n="reg_area_lbl">منطقتك في التجمعات / القطامية *</label>
             <input type="text" id="workerArea" list="zonesDatalist" placeholder="مثلاً: النرجس، الحي الأول، المحلية الأولى..." required>
             <datalist id="zonesDatalist">
               <option value="التجمع الخامس - الحي الأول">
@@ -129,51 +134,63 @@
           </div>
 
           <div class="form-group">
-            <label>سنين الخبرة (أو علامة مميزة للعنوان)</label>
+            <label data-i18n="reg_exp_lbl">سنين الخبرة (أو علامة مميزة للعنوان)</label>
             <input type="text" id="workerExp" placeholder="مثلاً: 10 سنين / بجوار سنتر الحجاز">
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label>أي رابط لشغلك أو صفحتك (موقع، فيسبوك، انستجرام، تيك توك، يوتيوب... اختياري)</label>
+          <label data-i18n="reg_link_lbl">رابط شغلك أو صفحتك (فيسبوك، انستجرام، موقع، منيو... اختياري)</label>
           <input type="text" id="workerLink" placeholder="https://... انسخ أي رابط يعرض شغلك أو حسابك هنا" dir="ltr">
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label>نبذة مختصرة عن شغلك أو مواعيدك (اختياري)</label>
-          <textarea id="workerBio" rows="2" placeholder="مثلاً: صيانة فورية، توصيل للمنازل، معاينة مجانية..."></textarea>
+          <label data-i18n="reg_bio_lbl">نبذة مختصرة عن خدماتك أو مواعيدك (اختياري)</label>
+          <textarea id="workerBio" rows="2" placeholder="مثلاً: صيانة فورية، توصيل للمنازل، معاينة مجانية، أكل بيتي بالطلب..."></textarea>
         </div>
 
-        <div style="margin-bottom: 10px; background: #fef2f2; border: 1px solid #fecaca; padding: 9px 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px;">
+        <!-- خيار الدفع الإلكتروني (محفظة / إنستاباي) -->
+        <div style="margin-bottom: 10px; background: #FAF5FF; border: 1px solid #E9D5FF; padding: 10px 12px; border-radius: 12px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: #6B21A8; cursor: pointer; margin: 0;">
+            <input type="checkbox" id="workerAcceptsWallet" style="width: 18px; height: 18px; accent-color: #7e22ce; cursor: pointer;">
+            <span data-i18n="reg_wallet_lbl">💳 أقبل الدفع الإلكتروني (محفظة إلكترونية / إنستاباي)</span>
+          </label>
+          <div id="walletNumberGroup" style="display: none; margin-top: 8px;">
+            <label style="display:block; font-size:0.75rem; font-weight:700; color:#581C87; margin-bottom:4px;" data-i18n="reg_wallet_num_lbl">رقم المحفظة / إنستاباي (سيبه فاضي لو نفس الرقم الأساسي)</label>
+            <input type="tel" id="workerWalletPhone" placeholder="01xxxxxxxxx" dir="ltr" style="width:100%; padding:8px 10px; border:1px solid #D8B4FE; border-radius:8px; font-size:0.84rem; background:#fff;">
+          </div>
+        </div>
+
+        <!-- خيار الطوارئ -->
+        <div style="margin-bottom: 10px; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 12px; display: flex; align-items: center; gap: 8px;">
           <input type="checkbox" id="workerEmergency" style="width: 18px; height: 18px; accent-color: #dc2626; cursor: pointer;">
-          <label for="workerEmergency" style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; cursor: pointer; margin: 0;">
+          <label for="workerEmergency" style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; cursor: pointer; margin: 0;" data-i18n="reg_emg_lbl">
             🚨 متاح لطلبات الطوارئ 24 ساعة
           </label>
         </div>
 
+        <!-- رفع صورة الكارت أو المنيو -->
         <div class="compact-upload-box">
-          <div style="display: flex; align-items: center; gap: 8px; color: #0f4c5c; font-size: 0.82rem; font-weight: bold;">
+          <div style="display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 0.82rem; font-weight: bold;">
             <i class="fa-solid fa-id-card" style="font-size: 1.1rem;"></i>
-            <span>صورة كارت الشغل / المحل فقط (اختياري)</span>
+            <span data-i18n="reg_card_lbl">صورة الكارت أو المنيو / عينة شغل (اختياري)</span>
             <span id="uploadStatusText" style="font-size: 0.75rem; color: #16a34a; font-weight: normal;"></span>
           </div>
 
           <button type="button" id="uploadTriggerBtn" class="compact-upload-btn">
-            <i class="fa-solid fa-camera"></i> إرفاق الكارت
+            <i class="fa-solid fa-camera"></i> <span data-i18n="reg_card_btn">إرفاق صورة</span>
           </button>
 
           <input type="file" id="workerImageInput" accept="image/*" style="display: none;">
         </div>
 
-        <button type="submit" id="submitBtn" class="submit-form-btn">
+        <button type="submit" id="submitBtn" class="submit-form-btn" data-i18n="reg_submit">
           إرسال البيانات للمراجعة
         </button>
       </form>
     </div>
-
   </main>
 
-  <!-- الفوتر الاحترافي الموجي بنفس لون التطبيق -->
   <div class="wave-footer-wrapper">
     <svg class="footer-wave-svg" viewBox="0 0 1440 48" preserveAspectRatio="none">
       <path d="M0,32 C360,0 1080,48 1440,16 L1440,48 L0,48 Z"></path>
@@ -184,19 +201,19 @@
         <div class="footer-col">
           <h4>
             <img src="icons/logo.png.png" alt="عزوتنا" style="width:26px; height:26px; border-radius:7px; background:#fff; padding:1px;">
-            منصة عَزْوَتْنَا
+            <span data-i18n="foot_about_title">منصة عَزْوَتْنَا</span>
           </h4>
-          <p>
-            دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل الحرفيين ومقدمي الخدمات الموثوقين مباشرة بدون وسيط.
+          <p data-i18n="foot_about_desc">
+            دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل مقدمي الخدمات والحرفيين والأنشطة مباشرة بدون وسيط.
           </p>
         </div>
 
         <div class="footer-col">
-          <h4>روابط سريعة</h4>
+          <h4 data-i18n="foot_links_title">روابط سريعة</h4>
           <ul class="footer-links-list">
-            <li><a href="index.html"><i class="fa-solid fa-table-cells-large"></i> تصفح الدليل والأقسام</a></li>
-            <li><a href="register.html"><i class="fa-solid fa-user-plus"></i> سجّل نشاطك أو مهنتك مجاناً</a></li>
-            <li><a href="index.html#feedback"><i class="fa-solid fa-star"></i> قيّم المنصة أو أرسل مقترحاً</a></li>
+            <li><a href="index.html"><i class="fa-solid fa-table-cells-large"></i> <span data-i18n="foot_link_cats">تصفح الدليل والأقسام</span></a></li>
+            <li><a href="register.html"><i class="fa-solid fa-user-plus"></i> <span data-i18n="foot_link_join">سجّل نشاطك أو مهنتك مجاناً</span></a></li>
+            <li><a href="index.html#feedback"><i class="fa-solid fa-star"></i> <span data-i18n="foot_link_sug">قيّم المنصة أو أرسل مقترحاً</span></a></li>
           </ul>
         </div>
 
@@ -206,43 +223,42 @@
               <i class="fa-solid fa-code" style="color:#FFD166;"></i> Design &amp; Development
             </h4>
             <p style="font-size:0.75rem; color:#e2f1f3; line-height: 1.55; margin-bottom: 6px;">
-              Designed &amp; Developed by <strong style="color:#ffffff;">Eng. Taghreed Hamdy</strong> — Founder of <span style="color:#FFD166; font-weight:800;">Webify Solutions</span> (Web &amp; UI/UX Solutions).
+              Designed &amp; Developed by <span style="color:#FFD166; font-weight:800;">Webify Solutions</span> (Web, Apps &amp; UI/UX Solutions).
             </p>
-            <p dir="rtl" style="font-size:0.74rem; color:#FFD166; font-weight:700; margin:0 0 10px; text-align:right;">
-              عاوز موقع أو تطبيق ذكي زي ده لمشروعك؟ تواصل معايا مباشرة 👇
+            <p style="font-size:0.74rem; color:#FFD166; font-weight:700; margin:0 0 10px;" data-i18n="foot_dev_cta">
+              عاوز موقع أو تطبيق ذكي زي ده لمشروعك؟ تواصل معانا مباشرة 👇
             </p>
-            
-            <div class="dev-social-row" style="flex-wrap: wrap; gap: 8px; align-items: center;">
-              <a href="https://wa.me/201080982618?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%AA%D8%BA%D8%B1%D9%8A%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7)%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp: 01080982618" aria-label="WhatsApp">
+            <div class="dev-social-row">
+              <a href="https://wa.me/201080982618?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%81%D8%B1%D9%8A%D9%82%20Webify%20Solutions%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%28%D8%B9%D8%B2%D9%88%D8%AA%D9%86%D8%A7%29%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D9%8A." target="_blank" rel="noopener noreferrer" class="dev-icon-btn wa-btn" title="WhatsApp — Webify Solutions (01080982618)" aria-label="WhatsApp Webify Solutions">
                 <i class="fa-brands fa-whatsapp"></i>
               </a>
-              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook Page — Webify Solutions" aria-label="Facebook">
+              <a href="https://www.facebook.com/profile.php?id=61596198263613" target="_blank" rel="noopener noreferrer" class="dev-icon-btn fb-btn" title="Facebook — Webify Solutions" aria-label="Facebook Webify Solutions">
                 <i class="fa-brands fa-facebook-f"></i>
               </a>
-              <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn Profile" aria-label="LinkedIn">
+              <a href="https://www.linkedin.com/in/taghreed-hamdy-2a02013b9" target="_blank" rel="noopener noreferrer" class="dev-icon-btn li-btn" title="LinkedIn — Webify Solutions" aria-label="LinkedIn Webify Solutions">
                 <i class="fa-brands fa-linkedin-in"></i>
               </a>
-              <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub Portfolio" aria-label="GitHub">
+              <a href="https://github.com/ghamdy82-lab" target="_blank" rel="noopener noreferrer" class="dev-icon-btn gh-btn" title="GitHub — Webify Solutions" aria-label="GitHub Webify Solutions">
                 <i class="fa-brands fa-github"></i>
               </a>
-              <a href="mailto:ghamdy82@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" class="dev-icon-btn" title="Email: ghamdy82@gmail.com" aria-label="Email" style="background:#FFD166; color:#0f4c5c; width:auto; padding:0 12px; border-radius:999px; font-size:0.73rem; font-weight:800; gap:6px; text-decoration:none;">
+              <a href="mailto:ghamdy82@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%E2%80%94%20Webify%20Solutions" class="dev-icon-btn" title="Email — Webify Solutions" aria-label="Email Webify Solutions" style="background:#FFD166; color:#0f4c5c !important; width:auto; padding:0 12px; border-radius:999px; font-size:0.73rem; font-weight:800; gap:6px;">
                 <i class="fa-solid fa-envelope"></i>
-                <span>ghamdy82@gmail.com</span>
+                <span data-i18n="foot_email">راسلنا بالإيميل</span>
               </a>
             </div>
           </div>
         </div>
       </div>
 
-      <p class="copyright-title">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | Webify Solutions</p>
+      <p class="copyright-title" data-i18n="foot_copy">منصة عَزْوَتْنَا &copy; 2026 — دليل أهالي التجمعات والقطامية | Webify Solutions</p>
     </footer>
   </div>
 
   <script type="module">
-   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
+    const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
     async function sendTelegramAlert(text) {
       if (!TELEGRAM_PROXY_URL) return;
       try {
@@ -251,7 +267,15 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text })
         });
-      } catch (e) {}
+      } catch (_) {}
+    }
+
+    if (window.applyAzLanguage) window.applyAzLanguage(window.getAzLang());
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn) {
+      langBtn.addEventListener('click', () => {
+        window.applyAzLanguage(window.getAzLang() === 'ar' ? 'en' : 'ar');
+      });
     }
 
     function toEnglishDigits(str) {
@@ -276,15 +300,9 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
       if (allowLandline && clean.startsWith("02") && clean.length === 10) {
         return { ok: true, clean, msg: "☎️ رقم أرضي صحيح (10 أرقام)" };
       }
-      if (clean.length < 11) {
-        return { ok: false, clean, msg: `⚠️ الرقم ناقص! مكتوب (${clean.length}) أرقام بس — لازم 11 رقم.` };
-      }
-      if (clean.length > 11) {
-        return { ok: false, clean, msg: `⚠️ الرقم زايد! مكتوب (${clean.length}) رقم — لازم 11 رقم بالظبط.` };
-      }
-      if (!clean.startsWith("01")) {
-        return { ok: false, clean, msg: "⚠️ الرقم لازم يبدأ بـ 01 ويكون 11 رقم." };
-      }
+      if (clean.length < 11) return { ok: false, clean, msg: `⚠️ الرقم ناقص! مكتوب (${clean.length}) أرقام بس — لازم 11 رقم.` };
+      if (clean.length > 11) return { ok: false, clean, msg: `⚠️ الرقم زايد! مكتوب (${clean.length}) رقم — لازم 11 رقم بالظبط.` };
+      if (!clean.startsWith("01")) return { ok: false, clean, msg: "⚠️ الرقم لازم يبدأ بـ 01 ويكون 11 رقم." };
       return { ok: true, clean, msg: "✅ 11 رقم مظبوط" };
     }
 
@@ -307,6 +325,14 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
 
     bindLivePhoneCheck('workerPhone', 'regPhone1Hint', { isRequired: true, allowLandline: false });
     bindLivePhoneCheck('workerPhone2', 'regPhone2Hint', { isRequired: false, allowLandline: true });
+
+    const walletCheck = document.getElementById('workerAcceptsWallet');
+    const walletGroup = document.getElementById('walletNumberGroup');
+    if (walletCheck && walletGroup) {
+      walletCheck.addEventListener('change', () => {
+        walletGroup.style.display = walletCheck.checked ? 'block' : 'none';
+      });
+    }
 
     const firebaseConfig = {
       apiKey: "AIzaSyB76NcdVQTSUIYxeBsXh9ojeTMWg9L5mt8",
@@ -344,14 +370,24 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
       try {
         const snap = await getDocs(collection(db, "categories"));
         if (!snap.empty) {
-          categorySelect.innerHTML = '<option value="" disabled selected>اختار مهنتك أو تخصصك *</option>';
+          categorySelect.innerHTML = '<option value="" disabled selected>اختار القسم أو التخصص *</option>';
           snap.forEach(docSnap => {
             const cat = docSnap.data();
-            categorySelect.innerHTML += `<option value="${cat.id || cat.name}" data-name="${cat.name}" data-icon="${cat.icon || '🛠️'}">${cat.icon || '🛠️'} ${cat.name}</option>`;
+            const opt = document.createElement('option');
+            opt.value = cat.id || cat.name;
+            opt.setAttribute('data-name', cat.name || '');
+            opt.setAttribute('data-icon', cat.icon || '🛠️');
+            opt.textContent = `${cat.icon || '🛠️'} ${cat.name || ''}`;
+            categorySelect.appendChild(opt);
           });
-          categorySelect.innerHTML += `<option value="other" data-name="أخرى" data-icon="✨">➕ مهنة أخرى (غير موجودة بالقائمة)</option>`;
+          const otherOpt = document.createElement('option');
+          otherOpt.value = "other";
+          otherOpt.setAttribute('data-name', 'أخرى');
+          otherOpt.setAttribute('data-icon', '✨');
+          otherOpt.textContent = "➕ تخصص / نشاط آخر (غير موجود بالقائمة)";
+          categorySelect.appendChild(otherOpt);
         }
-      } catch (e) {}
+      } catch (_) {}
     }
     loadCategories();
 
@@ -369,7 +405,7 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
         const file = e.target.files[0];
         if (!file) return;
         if (uploadStatusText) {
-          uploadStatusText.textContent = "جارٍ ضغط الكارت...";
+          uploadStatusText.textContent = "جارٍ ضغط الصورة...";
           uploadStatusText.style.color = "#d97706";
         }
         const reader = new FileReader();
@@ -377,16 +413,16 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement('canvas');
-            const maxDim = 500;
+            const maxDim = 600;
             let width = img.width, height = img.height;
             if (width > height) { if (width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; } }
             else { if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; } }
             canvas.width = width; canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            base64Card = canvas.toDataURL('image/jpeg', 0.55);
+            base64Card = canvas.toDataURL('image/jpeg', 0.6);
             if (uploadStatusText) {
-              uploadStatusText.textContent = "✓ تم إرفاق الكارت";
+              uploadStatusText.textContent = "✓ تم إرفاق الصورة";
               uploadStatusText.style.color = "#16a34a";
             }
           };
@@ -421,11 +457,25 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
         const cleanPhone = p1Check.clean;
         const cleanPhone2 = p2Check.clean;
 
+        const acceptsWallet = Boolean(document.getElementById('workerAcceptsWallet')?.checked);
+        let walletPhone = "";
+        if (acceptsWallet) {
+          const rawWallet = (document.getElementById('workerWalletPhone')?.value || "").trim();
+          if (rawWallet) {
+            const wCheck = validateRegPhone(rawWallet, { isRequired: false, allowLandline: false });
+            if (!wCheck.ok) {
+              alert("رقم المحفظة / إنستاباي: " + wCheck.msg);
+              document.getElementById('workerWalletPhone').focus();
+              return;
+            }
+            walletPhone = wCheck.clean;
+          }
+        }
+
         const isOther = categorySelect.value === 'other';
         const customJobText = customJobInput ? customJobInput.value.trim() : "";
-
         if (isOther && !customJobText) {
-          alert('برجاء كتابة اسم مهنتك أو تخصصك في الخانة المخصصة');
+          alert('برجاء كتابة اسم مهنتك أو نشاطك في الخانة المخصصة');
           return;
         }
 
@@ -437,9 +487,11 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
         const categoryId = isOther ? "other" : categorySelect.value;
         const selectedOption = categorySelect.options[categorySelect.selectedIndex];
         const jobName = isOther ? customJobText : (selectedOption.getAttribute('data-name') || selectedOption.text.replace(/^[^\s]+\s*/, '') || selectedOption.value);
-        let icon = isOther ? "🛠️" : (selectedOption.getAttribute('data-icon') || "🛠️");
+        let icon = isOther ? "✨" : (selectedOption.getAttribute('data-icon') || "🛠️");
         if (jobName.includes("قرآن") || jobName.includes("قران") || jobName.includes("تحفيظ")) icon = "📖";
         else if (jobName.includes("مدرس") || jobName.includes("تعليم")) icon = "🎓";
+        else if (jobName.includes("أكل") || jobName.includes("اكل") || jobName.includes("مطبخ") || jobName.includes("حلويات")) icon = "🍲";
+        else if (jobName.includes("سمسار") || jobName.includes("عقار")) icon = "🏡";
 
         const exp = document.getElementById('workerExp').value.trim();
         const area = document.getElementById('workerArea').value.trim();
@@ -453,24 +505,17 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
         const phone2Wa = cleanPhone2 ? document.getElementById('p2WaCheck').checked : false;
 
         try {
-          const targetP1 = normalizePhoneForMatch(cleanPhone);
-          const targetP2 = normalizePhoneForMatch(cleanPhone2);
+          // فحص تكرار سريع وموفر لقراءات Firestore (بدل تحميل كل الدليل!)
           let existingDoc = null;
-
           try {
-            const approvedSnap = await getDocs(query(collection(db, "workers"), where("status", "==", "approved")));
-            approvedSnap.forEach((docSnap) => {
-              const w = docSnap.data();
-              const wP1 = normalizePhoneForMatch(w.phone);
-              const wP2 = normalizePhoneForMatch(w.phone2);
-              if (
-                (targetP1 && (targetP1 === wP1 || targetP1 === wP2)) ||
-                (targetP2 && (targetP2 === wP1 || targetP2 === wP2))
-              ) {
-                existingDoc = { id: docSnap.id, ...w };
-              }
-            });
-          } catch (readErr) {}
+            const dupSnap = await getDocs(
+              query(collection(db, "workers"), where("status", "==", "approved"), where("phone", "==", cleanPhone))
+            );
+            if (!dupSnap.empty) {
+              const d = dupSnap.docs[0];
+              existingDoc = { id: d.id, ...d.data() };
+            }
+          } catch (_) {}
 
           await addDoc(collection(db, "workers"), {
             name: name,
@@ -483,6 +528,8 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
             phone2: cleanPhone2 || "",
             phone2Call: phone2Call,
             phone2Wa: phone2Wa,
+            acceptsWallet: acceptsWallet,
+            walletPhone: walletPhone || "",
             area: area,
             bio: bio,
             socialLink: socialLink || "",
@@ -500,15 +547,16 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
           });
 
           const phone2Alert = cleanPhone2 ? `\n📞 تليفون 2: ${cleanPhone2}` : "";
+          const walletAlert = acceptsWallet ? `\n💳 يقبل محفظة/إنستاباي${walletPhone ? ' (' + walletPhone + ')' : ''}` : "";
           const linkAlert = socialLink ? `\n🔗 الرابط: ${socialLink}` : "";
-          const cardAlert = base64Card ? `\n🪪 مرفق صورة كارت الشغل` : "";
+          const cardAlert = base64Card ? `\n🪪 مرفق صورة كارت / منيو` : "";
 
           if (existingDoc) {
-            await sendTelegramAlert(`🔄 طلب تحديث بيانات في عزوتنا (التجمعات والقطامية) لـ (${existingDoc.name})!\n👤 الاسم الجديد: ${name}\n🛠️ المهنة: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${linkAlert}${cardAlert}`);
+            await sendTelegramAlert(`🔄 طلب تحديث بيانات في عزوتنا لـ (${existingDoc.name})!\n👤 الاسم: ${name}\n🛠️ التخصص: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${walletAlert}${linkAlert}${cardAlert}`);
             alert('أهلاً بك في عزوتنا! رقمك مسجل لدينا بالفعل في الدليل، وتم استلام تعديلاتك بنجاح لمراجعتها وتحديث كارتك دون تكرار.');
           } else {
-            await sendTelegramAlert(`🚨 طلب تسجيل جديد في عزوتنا (التجمعات والقطامية)!\n👤 الاسم: ${name}\n🛠️ المهنة: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${linkAlert}${cardAlert}`);
-            alert('شكراً لانضمامك لعزوتنا (دليل خدمات التجمعات والقطامية)! تم استلام بياناتك بنجاح وجارٍ مراجعتها.');
+            await sendTelegramAlert(`🚨 طلب تسجيل جديد في عزوتنا!\n👤 الاسم: ${name}\n🛠️ التخصص: ${jobName}\n📍 المنطقة: ${area}\n📞 التليفون: ${cleanPhone}${phone2Alert}${walletAlert}${linkAlert}${cardAlert}`);
+            alert('شكراً لانضمامك لعزوتنا! تم استلام بياناتك بنجاح وجارٍ مراجعتها ونشرها قريباً.');
           }
 
           craftsmanForm.reset();
@@ -518,7 +566,7 @@ const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
           isSubmitting = false;
           alert('حدث خطأ أثناء الإرسال، يرجى المحاولة ثانية.');
           submitBtn.disabled = false;
-          submitBtn.innerText = 'إرسال البيانات للمراجعة';
+          submitBtn.innerText = window.tAz ? window.tAz('reg_submit') : 'إرسال البيانات للمراجعة';
         }
       });
     }
