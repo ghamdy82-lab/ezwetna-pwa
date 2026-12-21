@@ -1,4 +1,4 @@
-# 🤝 Azwetna (عَزْوَتْنَا) — Hyper-Local Community Services Directory PWA (v5.0)
+# 🤝 Azwetna (عَزْوَتْنَا) — Hyper-Local Community Services Directory PWA (v5.3)
 
 **Azwetna** is a bilingual (Arabic / English) Progressive Web App (PWA) connecting residents of **New Cairo (5th & 3rd Settlements) and Katameya** directly with trusted local service providers, craftsmen, home-cooked food makers, real estate brokers, clinics, and tutors—with zero middlemen.
 
@@ -6,7 +6,7 @@
 
 ---
 
-## ✨ Key Features (v5.0)
+## ✨ Key Features (v5.3)
 
 - **🎨 Airy Mobile-First UI:** Frosted light sticky header, top visible search + quick area filter, and strictly uniform-height minimalist cards with an expandable details drawer.
 - **💳 E-Wallet & InstaPay Ready:** One-tap copy phone number + direct WhatsApp payment receipt shortcut (no need to save contacts!).
@@ -29,4 +29,4 @@
 ## 💻 Built By
 
 **Webify Solutions** *(Web, Apps & UI/UX Solutions)*
-[WhatsApp](https://wa.me/201080982618) • [Facebook](https://www.facebook.com/profile.php?id=61596198263613) • [LinkedIn](https://www.linkedin.com/in/taghreed-hamdy-2a02013b9) • [GitHub](https://github.com/ghamdy82-lab)
+[Portfolio](https://webify-eg.web.app) • [WhatsApp](https://wa.me/201080982618) • [Facebook](https://www.facebook.com/WebifySolutions.eg/) • [LinkedIn](https://www.linkedin.com/in/taghreed-hamdy-2a02013b9) • [GitHub](https://github.com/ghamdy82-lab)
