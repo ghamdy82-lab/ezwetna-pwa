@@ -1,4 +1,4 @@
-/* Azwetna i18n (AR / EN) — Webify Solutions (v5.3) */
+/* Azwetna i18n (AR / EN) — Webify Solutions (v5.5) */
 window.AZWETNA_I18N = {
   "ar": {
     "page_title": "عَزْوَتْنَا | دليل خدمات وأهالي التجمعات والقطامية",
@@ -10,6 +10,7 @@ window.AZWETNA_I18N = {
     "btn_install": "تثبيت",
     "back_to_dir": "رجوع للدليل",
     "disclaimer_short": "دليل مجاني يربط أهالي التجمعات والقطامية بمقدمي الخدمات مباشرة بدون وسيط أو مسؤولية قانونية.",
+    "search_short_ph": "بحث في الدليل...",
     "search_placeholder": "ابحث بالاسم، المهنة، أو المنطقة (سباك، أكل بيتي، سمسار، النرجس...)",
     "area_all": "📍 كل المناطق",
     "area_t5": "التجمع الخامس",
@@ -44,14 +45,16 @@ window.AZWETNA_I18N = {
     "badge_near": "🚶 قريب منك",
     "badge_emergency": "🚨 طوارئ",
     "badge_wallet": "💳 محفظة",
+    "badge_new": "جديد ✨",
     "default_area": "التجمعات والقطامية (خدمة متنقلة)",
     "default_bio": "خدمة مباشرة لأهالي التجمعات والقطامية",
     "exp_prefix": "خبرة / عنوان:",
     "rate_new": "قيّمه",
     "det_transfer_title": "💳 يقبل التحويل الإلكتروني (محفظة / إنستاباي)",
-    "det_transfer_sub": "لراحتك وتوفير وقتك: انسخ الرقم للتحويل، أو ارفع صورة الإيصال وابعتها مباشرة:",
+    "det_transfer_sub": "لراحتك وتوفير وقتك: انسخ الرقم للتحويل، أو افتح شات الواتساب مباشرة وبعت الإيصال:",
     "det_copy_num": "📋 نسخ الرقم",
     "det_send_receipt": "💬 شات الإيصال",
+    "det_send_receipt_tip": "💡 عند فتح شات الواتساب، اضغط على 📎 وأرفق صورة الإيصال مباشرة.",
     "det_wallet_num": "رقم المحفظة / إنستاباي:",
     "det_view_card": "🪪 عرض وحفظ الكارت / المنيو",
     "det_visit_link": "🔗 زيارة الصفحة / رابط الأعمال",
@@ -62,12 +65,58 @@ window.AZWETNA_I18N = {
     "toast_call_tip": "💡 قولّه إنك من تطبيق «عزوتنا» عشان تضمن أفضل معاملة وسعر 😉",
     "toast_copied": "✅ تم نسخ الرقم! جاهز للتحويل على المحفظة أو إنستاباي 📋",
     "toast_card_link_copied": "✅ تم نسخ رابط الكارت المباشر! ابعته لجيرانك 🔗",
+    "toast_already_rated": "⭐ إنت قيّمت الكارت ده قبل كده، شكراً لمشاركتك!",
+    "toast_review_sent": "✅ شكراً لأمانتك! تقييمك وصل وهيفيد كل جيرانك.",
+    "toast_plat_rate_sent": "✅ تسلم! تقييمك للمنصة وصل بنجاح.",
+    "toast_sug_sent": "✅ تسلم! رسالتك وصلت لإدارة عزوتنا وهنهتم بيها فوراً.",
+    "toast_report_sent": "✅ شكراً ليك! وصلنا البلاغ وهنراجعه فوراً.",
+    "toast_area_saved": "📍 تم حفظ منطقتك وترتيب الأقرب لبيتك الأول!",
+    "toast_logout_ok": "تم تسجيل الخروج بنجاح.",
+    "toast_app_link_copied": "✅ تم نسخ رابط التطبيق لمشاركته مع جيرانك!",
+    "err_generic": "حدث خطأ، يرجى المحاولة مرة أخرى.",
+    "err_login": "تعذر تسجيل الدخول، تأكد من فتح الموقع عبر الرابط الرسمي.",
+    "err_no_reviews_plat": "كن أول من يشارك رأيه وتقييمه لمنصة عزوتنا!",
+    "err_no_reviews_worker_pre": "لسه مفيش تقييمات لـ (",
+    "err_no_reviews_worker_post": ").. جربت شغله؟ خليك أول جار يقيّمه!",
+    "btn_rate_plat_now": "⭐ قيّم المنصة الآن",
+    "btn_write_first_rev": "⭐ اكتب أول تقييم",
+    "loading_card": "جارٍ تحميل صورة الكارت...",
+    "err_card_load": "تعذر تحميل صورة الكارت حالياً.",
+    "no_card_found": "لا توجد صورة كارت محفوظة لهذا الحساب.",
+    "sending": "جارٍ الإرسال...",
+    "not_set": "غير محدد",
+    "not_recorded": "غير مسجل",
+    "neighbor_fallback": "أحد جيران الحي",
+    "clear_filter_title": "إلغاء الفلتر",
+    "confirm_clear_profile": "هل تريد مسح بيانات العنوان والهاتف المسجلة من هذا الجهاز؟",
+    "alert_bad_phone_pre": "⚠️ رقم الواتساب غير صحيح! مكتوب (",
+    "alert_bad_phone_post": ") أرقام — لازم يكون 11 رقم ويبدأ بـ 01.",
+    "ios_install_guide": "📲 لتثبيت تطبيق (عَزْوَتْنَا) على الآيفون:\n\n1. افتح الرابط في Safari.\n2. اضغط على أيقونة المشاركة (⬆️) أسفل الشاشة.\n3. اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
+    "share_app_title": "منصة عَزْوَتْنَا | دليل خدمات التجمعات والقطامية",
+    "share_app_text": "دليل «عَزْوَتْنَا» لخدمات وأهالي التجمع الخامس والتجمع الثالث والقطامية — تواصل مع أفضل مقدمي الخدمات الموثوقين مباشرة بدون وسيط:",
     "nav_search": "بحث",
-    "nav_join": "انضمام",
+    "nav_join": "سجّل خدمتك",
     "nav_cats": "الأقسام",
     "nav_share": "مشاركة",
     "nav_profile": "حسابي",
+    "nav_favs": "مفضلتي",
+    "nav_more": "المزيد",
+    "menu_title": "القائمة والإعدادات",
+    "menu_lang_title": "تغيير اللغة",
+    "menu_lang_sub": "التبديل إلى الإنجليزية (English)",
+    "menu_reviews_title": "آراء وتقييمات الجيران",
+    "menu_reviews_sub": "اقرأ تجارب أهالي التجمعات مع المنصة",
+    "menu_feedback_title": "قيّم المنصة أو أرسل مقترح",
+    "menu_feedback_sub": "رأيك أو شكواك بتوصل للإدارة مباشرة",
+    "menu_share_title": "مشاركة التطبيق مع جيرانك",
+    "menu_share_sub": "ابعت رابط عزوتنا لصحابك أو جروب العمارة",
+    "menu_install_title": "تثبيت التطبيق على موبايلك",
+    "menu_install_sub": "افتحه بسرعة زي أي تطبيق بدون مساحة",
+    "menu_join_title": "سجّل خدمتك أو نشاطك مجاناً",
+    "menu_join_sub": "أضف مهنتك أو مشروعك لدليل الجيران",
+    "banner_ad_badge": "إعلان",
     "fab_feedback": "⭐ قيّم / مقترح",
+    "fab_feedback_short": "مقترح",
     "foot_about_title": "منصة عَزْوَتْنَا",
     "foot_about_desc": "دليل مجتمعي ذكي يربط أهالي التجمع الخامس والتجمع الثالث والقطامية بأفضل مقدمي الخدمات والحرفيين والأنشطة مباشرة بدون وسيط.",
     "foot_links_title": "روابط سريعة",
@@ -88,6 +137,7 @@ window.AZWETNA_I18N = {
     "modal_profile_h3": "حسابي ومنطقتي",
     "modal_profile_hint": "سجّل منطقتك في التجمع الخامس أو الثالث أو القطامية عشان الدليل يرتّبلك الأقرب لبيتك الأول!",
     "modal_profile_addr_lbl": "منطقتك في التجمعات / القطامية:",
+    "modal_profile_addr_ph": "مثال: النرجس، الحي الأول، المحلية الأولى...",
     "modal_profile_ph_lbl": "رقم هاتفك (واتساب - اختياري):",
     "modal_profile_save": "حفظ وترتيب الأقرب لبيتي",
     "modal_profile_logout": "تسجيل الخروج من حساب Google",
@@ -103,14 +153,20 @@ window.AZWETNA_I18N = {
     "reg_h2": "🤝 انضم لمنصة عَزْوَتْنَا",
     "reg_sub": "سجّل نشاطك أو مهنتك مجاناً علشان جيرانك في التجمع الخامس والثالث والقطامية يوصلولك مباشرة بدون وسيط.",
     "reg_name_lbl": "الاسم بالكامل (أو اسم المحل / النشاط) *",
+    "reg_name_ph": "مثلاً: مطبخ أم يوسف، أ. كريم عقارات، م. إبراهيم...",
     "reg_job_lbl": "القسم أو التخصص *",
     "reg_custom_lbl": "✨ اكتب اسم مهنتك أو نشاطك الجديد بالتفصيل *",
+    "reg_custom_ph": "مثلاً: أكل بيتي، سمسار شقق، حدايد وبويات، كوافيرة، تحفيظ قرآن...",
     "reg_p1_lbl": "رقم التليفون الأساسي *",
     "reg_p2_lbl": "رقم تليفون تاني / أرضي (اختياري)",
     "reg_area_lbl": "منطقتك في التجمعات / القطامية *",
+    "reg_area_ph": "مثلاً: النرجس، الحي الأول، المحلية الأولى...",
     "reg_exp_lbl": "سنين الخبرة (أو علامة مميزة للعنوان)",
+    "reg_exp_ph": "مثلاً: 10 سنين / بجوار سنتر الحجاز",
     "reg_link_lbl": "رابط شغلك أو صفحتك (فيسبوك، انستجرام، موقع، منيو... اختياري)",
+    "reg_link_ph": "https://... انسخ أي رابط يعرض شغلك أو حسابك هنا",
     "reg_bio_lbl": "نبذة مختصرة عن خدماتك أو مواعيدك (اختياري)",
+    "reg_bio_ph": "مثلاً: صيانة فورية، توصيل للمنازل، معاينة مجانية، أكل بيتي بالطلب...",
     "reg_emg_lbl": "🚨 متاح لطلبات الطوارئ 24 ساعة",
     "reg_wallet_lbl": "💳 أقبل الدفع الإلكتروني (محفظة إلكترونية / إنستاباي)",
     "reg_wallet_num_lbl": "رقم المحفظة / إنستاباي (سيبه فاضي لو نفس الرقم الأساسي)",
@@ -154,12 +210,9 @@ window.AZWETNA_I18N = {
     "chooser_p2_call": "الرقم الثاني / البديل",
     "chooser_p1_wa": "واتساب الرقم الأساسي",
     "chooser_p2_wa": "واتساب الرقم الثاني",
-    "det_attach_receipt": "📸 إرفاق ومشاركة الإيصال",
     "det_quick_phone_title": "📞 رقم التواصل (نسخ سريع)",
     "det_quick_phone_note": "ملاحظة: لو حابب تحوّل إلكتروني، تأكد مع مقدم الخدمة الأول إن الرقم عليه محفظة أو إنستاباي.",
-    "det_quick_phone_lbl": "الرقم:",
-    "toast_receipt_share_fallback": "💡 اخترت الإيصال! فتحنالك شات واتساب مباشرة — اضغط على 📎 وأرفق الصورة.",
-    "nav_favs": "مفضلتي"
+    "det_quick_phone_lbl": "الرقم:"
   },
   "en": {
     "page_title": "Azwetna | New Cairo & Katameya Local Services Directory",
@@ -171,6 +224,7 @@ window.AZWETNA_I18N = {
     "btn_install": "Install",
     "back_to_dir": "Back to Directory",
     "disclaimer_short": "Free community directory connecting New Cairo & Katameya residents directly with local providers with zero middlemen.",
+    "search_short_ph": "Search directory...",
     "search_placeholder": "Search by name, service, or area (plumber, food, broker, Narges...)",
     "area_all": "📍 All Areas",
     "area_t5": "5th Settlement",
@@ -205,14 +259,16 @@ window.AZWETNA_I18N = {
     "badge_near": "🚶 Near you",
     "badge_emergency": "🚨 24/7",
     "badge_wallet": "💳 Wallet",
+    "badge_new": "New ✨",
     "default_area": "New Cairo & Katameya (Mobile Service)",
     "default_bio": "Direct local service for New Cairo & Katameya residents",
     "exp_prefix": "Exp / Landmark:",
     "rate_new": "Rate",
     "det_transfer_title": "💳 Accepts E-Wallet / InstaPay",
-    "det_transfer_sub": "For your convenience: copy the number to transfer, or attach and share your receipt directly:",
+    "det_transfer_sub": "For your convenience: copy the number to transfer, or open WhatsApp chat directly to send your receipt:",
     "det_copy_num": "📋 Copy Number",
     "det_send_receipt": "💬 WhatsApp Receipt",
+    "det_send_receipt_tip": "💡 Once WhatsApp opens, tap 📎 to attach your transfer receipt.",
     "det_wallet_num": "Wallet / InstaPay No:",
     "det_view_card": "🪪 View & Save Card / Menu",
     "det_visit_link": "🔗 Visit Page / Portfolio",
@@ -223,12 +279,58 @@ window.AZWETNA_I18N = {
     "toast_call_tip": "💡 Mention you found them on Azwetna for the best service 😉",
     "toast_copied": "✅ Number copied! Ready for Wallet or InstaPay transfer 📋",
     "toast_card_link_copied": "✅ Direct card link copied! Ready to share 🔗",
+    "toast_already_rated": "⭐ You already reviewed this provider, thank you!",
+    "toast_review_sent": "✅ Thank you! Your review was submitted for quick approval.",
+    "toast_plat_rate_sent": "✅ Thank you! Your platform review was submitted.",
+    "toast_sug_sent": "✅ Received! Our team will review your feedback shortly.",
+    "toast_report_sent": "✅ Thank you! Your report has been sent to admins.",
+    "toast_area_saved": "📍 Area saved! Nearest providers are now shown first.",
+    "toast_logout_ok": "Signed out successfully.",
+    "toast_app_link_copied": "✅ App link copied! Ready to share with neighbors.",
+    "err_generic": "Something went wrong. Please try again.",
+    "err_login": "Sign-in failed. Please make sure you opened the official link.",
+    "err_no_reviews_plat": "Be the first neighbor to review Azwetna!",
+    "err_no_reviews_worker_pre": "No reviews yet for (",
+    "err_no_reviews_worker_post": ") — tried their service? Be the first to rate them!",
+    "btn_rate_plat_now": "⭐ Rate Platform Now",
+    "btn_write_first_rev": "⭐ Write First Review",
+    "loading_card": "Loading card image...",
+    "err_card_load": "Could not load the card image right now.",
+    "no_card_found": "No card image available for this provider.",
+    "sending": "Sending...",
+    "not_set": "Not set",
+    "not_recorded": "Not set",
+    "neighbor_fallback": "Local Neighbor",
+    "clear_filter_title": "Clear filter",
+    "confirm_clear_profile": "Remove your saved neighborhood and phone number from this device?",
+    "alert_bad_phone_pre": "⚠️ Invalid WhatsApp number! You entered (",
+    "alert_bad_phone_post": ") digits — must be 11 digits starting with 01.",
+    "ios_install_guide": "📲 To install Azwetna on iPhone:\n\n1. Open this link in Safari.\n2. Tap the Share button (⬆️) at the bottom.\n3. Choose 'Add to Home Screen'.",
+    "share_app_title": "Azwetna | New Cairo & Katameya Services Directory",
+    "share_app_text": "Azwetna local directory for 5th Settlement, 3rd Settlement & Katameya — connect directly with trusted local providers with zero middlemen:",
     "nav_search": "Search",
-    "nav_join": "Join",
+    "nav_join": "List Service",
     "nav_cats": "Categories",
     "nav_share": "Share",
     "nav_profile": "Profile",
+    "nav_favs": "Favorites",
+    "nav_more": "More",
+    "menu_title": "Menu & Settings",
+    "menu_lang_title": "Language",
+    "menu_lang_sub": "Switch to Arabic (التبديل للعربية)",
+    "menu_reviews_title": "Neighbor Reviews",
+    "menu_reviews_sub": "See what local residents say about Azwetna",
+    "menu_feedback_title": "Rate App / Send Feedback",
+    "menu_feedback_sub": "Share suggestions or report an issue directly",
+    "menu_share_title": "Share Azwetna with Neighbors",
+    "menu_share_sub": "Send the directory link to friends or community groups",
+    "menu_install_title": "Install App on Your Phone",
+    "menu_install_sub": "Quick home-screen access with zero storage bloat",
+    "menu_join_title": "Register Your Service (Free)",
+    "menu_join_sub": "Add your craft, business, or service to the directory",
+    "banner_ad_badge": "Ad",
     "fab_feedback": "⭐ Feedback",
+    "fab_feedback_short": "Feedback",
     "foot_about_title": "Azwetna Platform",
     "foot_about_desc": "A smart community directory connecting 5th Settlement, 3rd Settlement & Katameya residents directly with trusted local providers.",
     "foot_links_title": "Quick Links",
@@ -249,6 +351,7 @@ window.AZWETNA_I18N = {
     "modal_profile_h3": "My Profile & Area",
     "modal_profile_hint": "Save your neighborhood in New Cairo or Katameya so we sort the nearest providers first!",
     "modal_profile_addr_lbl": "Your Area in New Cairo / Katameya:",
+    "modal_profile_addr_ph": "e.g., El-Narges, District 1, Mahaliya 1...",
     "modal_profile_ph_lbl": "Your Phone (WhatsApp - optional):",
     "modal_profile_save": "Save & Sort Nearest First",
     "modal_profile_logout": "Sign Out from Google",
@@ -264,14 +367,20 @@ window.AZWETNA_I18N = {
     "reg_h2": "🤝 Join Azwetna Directory",
     "reg_sub": "Register your service or business for free so neighbors in 5th & 3rd Settlement and Katameya reach you directly.",
     "reg_name_lbl": "Full Name (or Business / Shop Name) *",
+    "reg_name_ph": "e.g., Om Youssef Kitchen, Karim Real Estate, Eng. Ibrahim...",
     "reg_job_lbl": "Category / Specialty *",
     "reg_custom_lbl": "✨ Write your specialty or activity in detail *",
+    "reg_custom_ph": "e.g., Home Food, Real Estate Broker, Hardware, Salon, Quran Tutor...",
     "reg_p1_lbl": "Primary Phone Number *",
     "reg_p2_lbl": "Secondary / Landline Number (Optional)",
     "reg_area_lbl": "Your Area in New Cairo / Katameya *",
+    "reg_area_ph": "e.g., El-Narges, District 1, Mahaliya 1...",
     "reg_exp_lbl": "Years of Experience (or Landmark)",
+    "reg_exp_ph": "e.g., 10 years / near El-Hegaz Center",
     "reg_link_lbl": "Page or Portfolio Link (Facebook, Instagram, Menu, Website... Optional)",
+    "reg_link_ph": "https://... Paste your page, menu, or portfolio link",
     "reg_bio_lbl": "Short Bio / Working Hours (Optional)",
+    "reg_bio_ph": "e.g., Fast repair, home delivery, free inspection, homemade meals...",
     "reg_emg_lbl": "🚨 Available for 24/7 Emergency Requests",
     "reg_wallet_lbl": "💳 Accepts Electronic Payment (E-Wallet / InstaPay)",
     "reg_wallet_num_lbl": "Wallet / InstaPay Number (leave blank if same as primary)",
@@ -315,59 +424,104 @@ window.AZWETNA_I18N = {
     "chooser_p2_call": "Secondary Number",
     "chooser_p1_wa": "Primary WhatsApp",
     "chooser_p2_wa": "Secondary WhatsApp",
-    "det_attach_receipt": "📸 Attach & Share Receipt",
     "det_quick_phone_title": "📞 Contact Number (Quick Copy)",
     "det_quick_phone_note": "Note: If paying electronically, please confirm with the provider first whether this number supports E-Wallet or InstaPay.",
-    "det_quick_phone_lbl": "Phone:",
-    "toast_receipt_share_fallback": "💡 Receipt selected! Opening WhatsApp chat — tap 📎 to attach the image.",
-    "nav_favs": "Favorites"
+    "det_quick_phone_lbl": "Phone:"
   }
 };
+
 window.AZWETNA_CAT_EN = {
   "سباكة": "Plumbing",
+  "سباك": "Plumber",
   "كهرباء": "Electrical",
+  "كهربائي": "Electrician",
   "نجارة": "Carpentry",
+  "نجار": "Carpenter",
   "تكييفات": "AC & Cooling",
+  "تكييف": "AC Repair",
   "نقاشة": "Painting",
   "أطباء وعيادات": "Doctors & Clinics",
   "أكل بيتي": "Home-Cooked Food",
+  "اكل بيتي": "Home-Cooked Food",
+  "حلويات": "Sweets & Desserts",
+  "معجنات": "Pastries & Bakery",
   "سماسرة وعقارات": "Real Estate & Brokers",
   "عقارات": "Real Estate",
   "سماسرة": "Brokers",
+  "سمسار": "Real Estate Broker",
+  "تموين": "Supply & Gov. Services",
+  "مكاتب تموين": "Supply Office Services",
+  "خدمات حكومية": "Gov. & Paperwork Services",
   "مدرسين": "Tutors & Education",
+  "تأسيس": "Kids Tutoring",
   "تحفيظ قرآن": "Quran & Tutoring",
+  "تحفيظ قران": "Quran & Tutoring",
+  "توصيل ومشاوير خاصة": "Private Rides & Delivery",
   "توصيل ومشاوير": "Delivery & Rides",
-  "مكوجي ومغسلة": "Laundry & Ironing",
-  "كوافير وتجميل": "Beauty & Salon",
-  "صيانة أجهزة": "Appliance Repair",
-  "ألوميتال": "Alumetal & Glass",
-  "حدايد وبويات": "Hardware & Paints",
-  "أخرى": "Other Services",
-  "صيانة أجهزة منزلية": "Home Appliances Repair",
-  "صيانة الاجهزة المنزلية": "Home Appliances Repair",
-  "موبايلات وإلكترونيات": "Phones & Electronics",
-  "سوبر ماركت وعطارة": "Market & Groceries",
-  "مكوجي": "Laundry & Ironing",
-  "حلاق": "Barber",
-  "جزارة": "Butcher",
-  "خياطة": "Tailoring & Sewing",
-  "تفصيل": "Tailoring & Sewing",
+  "توصيل مشاوير": "Rides & Delivery",
   "توصيل": "Delivery & Rides",
   "مشاوير": "Rides & Transport",
+  "نقل عفش": "Furniture Moving",
+  "مكوجي ومغسلة": "Laundry & Ironing",
+  "مكوجي": "Laundry & Ironing",
+  "مغسلة": "Laundry & Dry Clean",
+  "كوافير حريمي وبيوتي سنتر": "Ladies Salon & Beauty",
+  "كوافير حريمي": "Ladies Beauty Salon",
+  "كوافير وتجميل": "Beauty & Salon",
+  "كوافير": "Beauty Salon",
+  "حلاق": "Barber",
+  "صيانة أجهزة منزلية": "Home Appliances Repair",
+  "صيانة الاجهزة المنزلية": "Home Appliances Repair",
+  "صيانة أجهزة": "Appliance Repair",
+  "تصليح غسالات": "Appliance Repair",
   "غسالات": "Washer & Appliance Repair",
+  "فني دش": "Satellite & Dish Tech",
+  "صيانة دش": "Satellite & Dish Tech",
+  "دش وكاميرات": "Satellite & CCTV",
+  "كاميرات مراقبة": "CCTV & Security",
+  "ألوميتال": "Alumetal & Glass",
+  "الوميتال": "Alumetal & Glass",
+  "حدايد وبويات": "Hardware & Paints",
+  "موبايلات وإلكترونيات": "Phones & Electronics",
+  "موبايلات والكترونيات": "Phones & Electronics",
+  "موبايلات": "Phones & Repair",
+  "كمبيوتر ولابتوب": "PC & Laptop Repair",
+  "سوبر ماركت وعطارة": "Market & Groceries",
+  "سوبر ماركت": "Supermarket",
+  "خضار وفاكهة": "Fruits & Vegetables",
+  "جزارة": "Butcher",
+  "فراخ ودواجن": "Poultry Shop",
+  "أسماك": "Seafood & Fish",
+  "خياطة متقنة": "Tailoring & Alterations",
+  "خياطة وتفصيل": "Tailoring & Sewing",
+  "خياطة": "Tailoring & Sewing",
+  "تفصيل": "Tailoring & Sewing",
   "أثاث": "Furniture & Carpentry",
   "اثاث": "Furniture & Carpentry",
+  "تنجيد ومراتب": "Upholstery & Mattresses",
+  "ستائر": "Curtains & Blinds",
+  "تنظيف منازل": "Home Cleaning",
+  "مكافحة حشرات": "Pest Control",
+  "تمريض منزلي": "Home Nursing",
+  "علاج طبيعي": "Physiotherapy",
+  "مكتبة وأدوات مكتبية": "Stationery & Print",
+  "مكتبة": "Stationery & Print",
+  "ميكانيكي": "Auto Mechanic",
+  "كهربائي سيارات": "Auto Electrician",
+  "محل مستلزمات": "Plumbing & Supplies Shop",
+  "أدوات صحية": "Sanitary & Plumbing Supplies",
+  "ادوات صحية": "Sanitary & Plumbing Supplies",
   "أستشارات دوائية": "Pharmacy & Medical Consults",
   "استشارات دوائية": "Pharmacy & Medical Consults",
   "كل ما يحتاجه البيت": "Groceries & Home Needs",
   "للتفاصيل رجاء الاتصال": "Plumbing & Services",
   "لجميع انواع اللحوم": "Butcher & Fresh Meats",
-  "تصليح غسالات": "Appliance Repair",
-  "توصيل مشاوير": "Rides & Delivery",
-  "صيدلية": "Pharmacy"
+  "صيدلية": "Pharmacy",
+  "مقاولات وتشطيبات": "Contracting & Finishing",
+  "ديكور": "Interior Design",
+  "أخرى": "Other Services"
 };
 
-// مترجم ذكي لأسماء مقدمي الخدمات والمحلات والعيادات في الوضع الإنجليزي
 window.AZWETNA_NAME_DICT = {
   "استاذ": "Mr.", "أستاذ": "Mr.", "استاذة": "Ms.", "أستاذة": "Ms.", "استاذه": "Ms.", "أستاذه": "Ms.",
   "مهندس": "Eng.", "مهندسة": "Eng.", "مهندسه": "Eng.", "بشمهندس": "Eng.", "البشمهندس": "Eng.",
@@ -378,14 +532,19 @@ window.AZWETNA_NAME_DICT = {
   "شيخ": "Sheikh", "الشيخ": "Sheikh", "ابو": "Abu", "أبو": "Abu", "ام": "Om", "أم": "Om",
   "صيدلية": "Pharmacy", "صيدليه": "Pharmacy", "عيادة": "Clinic", "عياده": "Clinic",
   "مركز": "Center", "صيانة": "Repair", "صيانه": "Repair", "تصليح": "Repair",
+  "محل": "Shop", "شركة": "Co.", "شركه": "Co.", "مكتب": "Office", "معرض": "Showroom",
+  "للادوات": "Supplies", "للأدوات": "Supplies", "الصحية": "Sanitary", "الصحيه": "Sanitary",
   "جزارة": "Butcher", "جزاره": "Butcher", "مطبخ": "Kitchen", "مطعم": "Restaurant",
   "ماركت": "Market", "سوبر": "Super", "عطارة": "Spices", "عطاره": "Spices",
   "حلاق": "Barber", "رجالي": "Men's", "رجالى": "Men's", "حريمي": "Ladies", "حريمى": "Ladies",
-  "كوافير": "Salon", "مغسلة": "Laundry", "مغسله": "Laundry", "مكوجي": "Laundry", "مكوجى": "Laundry",
+  "كوافير": "Salon", "صالون": "Salon", "بيوتي": "Beauty", "سنتر": "Center",
+  "مغسلة": "Laundry", "مغسله": "Laundry", "مكوجي": "Laundry", "مكوجى": "Laundry",
   "خياطة": "Tailoring", "خياطه": "Tailoring", "للخياطة": "Tailoring", "للخياطه": "Tailoring",
   "والتفصيل": "& Sewing", "تفصيل": "Sewing", "إدارة": "Mgmt.", "ادارة": "Mgmt.", "اداره": "Mgmt.",
   "غسالات": "Washers", "ثلاجات": "Fridges", "تلاجات": "Fridges", "تكييف": "AC", "تكييفات": "AC",
-  "السباك": "Plumber", "سباك": "Plumber", "الكهربائي": "Electrician", "كهربائي": "Electrician", "كهربائى": "Electrician",
+  "فني": "Tech.", "فنى": "Tech.", "دش": "Satellite",
+  "السباك": "Plumber", "سباك": "Plumber", "سباكة": "Plumbing", "سباكه": "Plumbing",
+  "الكهربائي": "Electrician", "كهربائي": "Electrician", "كهربائى": "Electrician",
   "النجار": "Carpenter", "نجار": "Carpenter", "النقاش": "Painter", "نقاش": "Painter",
   "عقارات": "Real Estate", "سمسار": "Broker", "مكتبة": "Stationery", "مكتبه": "Stationery",
   "اناقة": "Anaqa", "أناقة": "Anaqa", "اناقه": "Anaqa", "أناقه": "Anaqa",
@@ -400,6 +559,7 @@ window.AZWETNA_NAME_DICT = {
   "وائل": "Wael", "ياسر": "Yasser", "ايمن": "Ayman", "أيمن": "Ayman", "اشرف": "Ashraf", "أشرف": "Ashraf",
   "عادل": "Adel", "ناصر": "Nasser", "سعيد": "Saeed", "مجدي": "Magdy", "مجدى": "Magdy", "رامي": "Ramy", "رامى": "Ramy",
   "اسلام": "Islam", "إسلام": "Islam", "مصري": "Masry", "مازن": "Mazen", "فارس": "Fares", "زياد": "Ziad",
+  "نجم": "Negm", "اياد": "Eyad", "إياد": "Eyad", "القاضي": "El-Qady", "القاضى": "El-Qady", "سناء": "Sanaa",
   "عبد": "Abd", "عبدالله": "Abdullah", "عبدالرحمن": "Abdelrahman", "عبدالعزيز": "Abdelaziz", "عبدالحميد": "Abdelhamid",
   "سلمى": "Salma", "سلمي": "Salma", "بسنت": "Basant", "مها": "Maha", "منى": "Mona", "مني": "Mona",
   "سارة": "Sara", "ساره": "Sara", "نور": "Nour", "نورهان": "Nourhan", "أميرة": "Amira", "اميرة": "Amira", "اميره": "Amira",
@@ -420,7 +580,6 @@ function transliterateArabicWord(word) {
   const dict = window.AZWETNA_NAME_DICT || {};
   if (dict[clean]) return dict[clean];
 
-  // فحص الـ التعريف في بداية الكلمة
   let prefix = '';
   let body = clean;
   if (body.length > 3 && body.startsWith('ال')) {
@@ -467,7 +626,6 @@ window.translateNameText = function(rawName) {
     .replace(/[\\\/]+/g, ' / ')
     .split(/\s+/)
     .map(tok => {
-      // فصل علامات الترقيم عن الكلمة
       const m = tok.match(/^([^\u0621-\u064A]*)([\u0621-\u064A\u064B-\u065F\u0670\u0640]+)([^\u0621-\u064A]*)$/);
       if (!m) return tok;
       return m[1] + transliterateArabicWord(m[2]) + m[3];
@@ -476,7 +634,6 @@ window.translateNameText = function(rawName) {
     .replace(/\s+/g, ' ')
     .trim();
 };
-
 
 window.getAzLang = function() {
   try {
@@ -493,15 +650,17 @@ window.tAz = function(key, fallback) {
 
 window.translateCatName = function(arName) {
   if (window.getAzLang() !== 'en' || !arName) return arName || '';
+  const clean = String(arName).trim();
   const map = window.AZWETNA_CAT_EN || {};
-  if (map[arName]) return map[arName];
-  for (const k of Object.keys(map)) {
-    if (arName.includes(k)) return map[k];
+  if (map[clean]) return map[clean];
+  // أطول مفتاح مطابق أولاً لدقة أعلى
+  const sortedKeys = Object.keys(map).sort((a, b) => b.length - a.length);
+  for (const k of sortedKeys) {
+    if (clean.includes(k)) return map[k];
   }
-  return arName;
+  return clean;
 };
 
-// ترجمة ذكية لمناطق التجمع الخامس والثالث والقطامية في الوضع الإنجليزي
 window.translateAreaText = function(rawArea) {
   if (!rawArea || window.getAzLang() !== 'en') return rawArea || '';
   let s = String(rawArea);
@@ -509,14 +668,17 @@ window.translateAreaText = function(rawArea) {
     [/التجمع الخامس/g, '5th Settlement'],
     [/التجمع الثالث/g, '3rd Settlement'],
     [/التجمعات والقطامية/g, 'New Cairo & Katameya'],
-    [/القطامية/g, 'Katameya'],
-    [/إسكان الشباب|اسكان الشباب/g, 'El-Shabab Housing'],
+    [/القطامي[ةه]/g, 'Katameya'],
+    [/[إا]سكان الشباب/g, 'El-Shabab Housing'],
     [/المستقبل/g, 'El-Mostaqbal'],
     [/النرجس/g, 'El-Narges'],
     [/الياسمين/g, 'El-Yasmin'],
     [/البنفسج/g, 'El-Banafseg'],
     [/اللوتس/g, 'El-Lotus'],
     [/الأندلس|الاندلس/g, 'El-Andalus'],
+    [/الرحاب/g, 'El-Rehab'],
+    [/مدينتي|مدينتى/g, 'Madinaty'],
+    [/عمارة|عماره/g, 'Bldg.'],
     [/(?:ال)?محلي[ةه]\s*(?:ال)?[أا]ول[ىي]/g, 'Mahaliya 1'],
     [/(?:ال)?محلي[ةه]\s*(?:ال)?(?:ثاني[ةه]|تاني[ةه])/g, 'Mahaliya 2'],
     [/(?:ال)?محلي[ةه]\s*(?:ال)?(?:ثالث[ةه]|تالت[ةه])/g, 'Mahaliya 3'],
@@ -524,33 +686,45 @@ window.translateAreaText = function(rawArea) {
     [/(?:ال)?محلي[ةه]\s*(?:ال)?خامس[ةه]/g, 'Mahaliya 5'],
     [/(?:ال)?محلي[ةه]\s*(?:ال)?سادس[ةه]/g, 'Mahaliya 6'],
     [/(?:ال)?محلي[ةه]\s*(?:ال)?سابع[ةه]/g, 'Mahaliya 7'],
+    [/(?:ال)?محلي[ةه]\s*([1-7])/g, 'Mahaliya $1'],
     [/(?:ال)?حي\s*(?:ال)?[أا]ول/g, 'District 1'],
     [/(?:ال)?حي\s*(?:ال)?(?:ثاني|تاني)/g, 'District 2'],
     [/(?:ال)?حي\s*(?:ال)?(?:ثالث|تالت)/g, 'District 3'],
     [/(?:ال)?حي\s*(?:ال)?رابع/g, 'District 4'],
     [/(?:ال)?حي\s*(?:ال)?خامس/g, 'District 5'],
+    [/(?:ال)?حي\s*([1-5])/g, 'District $1'],
     [/(?:ال)?منطق[ةه]\s*(?:ال)?[أا]ول[ىي]/g, 'Zone 1'],
     [/(?:ال)?منطق[ةه]\s*(?:ال)?(?:ثاني[ةه]|تاني[ةه])/g, 'Zone 2'],
     [/(?:ال)?منطق[ةه]\s*(?:ال)?(?:ثالث[ةه]|تالت[ةه])/g, 'Zone 3'],
     [/(?:ال)?منطق[ةه]\s*(?:ال)?رابع[ةه]/g, 'Zone 4'],
     [/(?:ال)?منطق[ةه]\s*(?:ال)?خامس[ةه]/g, 'Zone 5'],
+    [/(?:ال)?منطق[ةه]\s*([1-9])/g, 'Zone $1'],
     [/(?:ال)?مجاور[ةه]\s*(?:ال)?[أا]ول[ىي]/g, 'Neighborhood 1'],
     [/(?:ال)?مجاور[ةه]\s*(?:ال)?(?:ثاني[ةه]|تاني[ةه])/g, 'Neighborhood 2'],
     [/(?:ال)?مجاور[ةه]\s*(?:ال)?(?:ثالث[ةه]|تالت[ةه])/g, 'Neighborhood 3'],
     [/شارع النصر/g, 'El-Nasr St.'],
-    [/بجوار\s*مدرس[ةه]\s*سمير فهمي|عند\s*مدرس[ةه]\s*سمير فهمي/g, 'near Samir Fahmy School'],
+    [/بجوار\s*مدرس[ةه]\s*سمير فهم[يى]|عند\s*مدرس[ةه]\s*سمير فهم[يى]/g, 'near Samir Fahmy School'],
     [/بجوار\s*سنتر\s*الحجاز/g, 'near El-Hegaz Center'],
-    [/بجوار/g, 'near'],
+    [/بجوار\s*[إا]ياد القاض[يى]/g, 'near Eyad El-Qady'],
+    [/بجوار|جنب/g, 'near'],
+    [/[أا]مام/g, 'in front of'],
     [/شارع/g, 'St.'],
+    [/مول/g, 'Mall'],
+    [/سنتر/g, 'Center'],
+    [/مسجد/g, 'Mosque'],
+    [/مدرس[ةه]/g, 'School'],
     [/خدمة متنقلة/g, 'Mobile Service']
   ];
   for (const [rx, rep] of replacements) {
     s = s.replace(rx, rep);
   }
+  // لو لسه فيه أسماء معالم عربية في آخر العنوان ننقلها صوتياً بلطف
+  if (/[\u0621-\u064A]/.test(s)) {
+    s = window.translateNameText(s);
+  }
   return s.replace(/\s+/g, ' ').trim();
 };
 
-// ترجمة ذكية لأشهر عبارات النبذة والخبرة في الوضع الإنجليزي
 window.translateCommonText = function(rawText) {
   if (!rawText || window.getAzLang() !== 'en') return rawText || '';
   let s = String(rawText).trim();
@@ -560,21 +734,38 @@ window.translateCommonText = function(rawText) {
     'صيانه فوريه': 'Instant repair service',
     'صيانة فورية': 'Instant repair service',
     'للتفاصيل برجاء الاتصال': 'Please call for details',
+    'للتفاصيل رجاء الاتصال': 'Please call for details',
     'للتفاصيل اضغط على الكارت': 'Tap Details for more info',
     'خدمة توصيل 24 ساعة': '24/7 delivery service',
     'خدمه توصيل 24 ساعه': '24/7 delivery service',
     'خدمة مباشرة لأهالي التجمعات والقطامية': 'Direct local service for New Cairo & Katameya residents'
   };
   if (exactMap[s]) return exactMap[s];
-  s = s
-    .replace(/(\d+)\s*(?:سنة|سنه|سنين|سنوات)\s*خبر[ةه]\s*في\s*الت[أا]سيس/g, '$1 years experience in tutoring')
-    .replace(/(\d+)\s*(?:سنة|سنه|سنين|سنوات)\s*خبر[ةه]/g, '$1 years experience')
-    .replace(/(\d+)\s*(?:سنة|سنه|سنين|سنوات)/g, '$1 years')
-    .replace(/صيان[ةه]\s*فوري[ةه]/g, 'Instant repair')
-    .replace(/توصيل\s*24\s*ساع[ةه]/g, '24/7 delivery')
-    .replace(/معاين[ةه]\s*مجاني[ةه]/g, 'Free inspection')
-    .replace(/برجاء الاتصال/g, 'Please call');
-  return s;
+
+  const phraseRules = [
+    [/تصميم المطابخ وتنفيذها وكل ما يخص ال[أا]ثاث ستيل\s*و\s*مودرن/g, 'Custom kitchen design & steel/modern furniture'],
+    [/لر[ؤو]ية الشغل على الطبيع[ةه]\s*برجاء زيار[ةه]\s*صفحتنا/g, '— visit our page to view real work'],
+    [/بيع جميع [أا]نواع ال[أا]دوات الصحي[ةه]\s*من صح[يى]\s*وخزانات\s*و\s*مواتير\s*و\s*غاطس صرف\s*و\s*فلاتر مياه/g, 'All sanitary & plumbing supplies, water tanks, motors, pumps & water filters'],
+    [/المواعيد من\s*(\d+)\s*ص\s*[إا]ل[ىي]\s*(\d+)\s*م/g, 'Working hours: $1 AM – $2 PM'],
+    [/من\s*(\d+)\s*ص\s*[إا]ل[ىي]\s*(\d+)\s*م/g, '$1 AM – $2 PM'],
+    [/(\d+)\s*(?:سنة|سنه|سنين|سنوات)\s*خبر[ةه]\s*في\s*الت[أا]سيس/g, '$1 years experience in tutoring'],
+    [/(\d+)\s*(?:سنة|سنه|سنين|سنوات)\s*خبر[ةه]/g, '$1 years experience'],
+    [/(\d+)\s*(?:سنة|سنه|سنين|سنوات)/g, '$1 years'],
+    [/صيان[ةه]\s*فوري[ةه]/g, 'Instant repair'],
+    [/توصيل\s*24\s*ساع[ةه]/g, '24/7 delivery'],
+    [/خدم[ةه]\s*توصيل\s*للمنازل|توصيل للمنازل/g, 'Home delivery available'],
+    [/معاين[ةه]\s*مجاني[ةه]/g, 'Free inspection'],
+    [/[أا]كل بيت[يى]\s*بالطلب/g, 'Homemade food made to order'],
+    [/برجاء زيار[ةه]\s*صفحتنا/g, 'Please visit our page'],
+    [/برجاء الاتصال|رجاء الاتصال/g, 'Please call'],
+    [/للتفاصيل اضغط على الكارت/g, 'Tap Details for more info'],
+    [/[أا]ونلاين فقط/g, 'Online only'],
+    [/[أا]ونلاين/g, 'Online']
+  ];
+  for (const [rx, rep] of phraseRules) {
+    s = s.replace(rx, rep);
+  }
+  return s.replace(/\s+/g, ' ').trim();
 };
 
 window.applyAzLanguage = function(lang) {

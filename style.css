@@ -1,5 +1,5 @@
 /* ==========================================================================
-   منصة عَزْوَتْنَا - ملف التنسيقات الموحد والهادئ (v5.3)
+   منصة عَزْوَتْنَا - ملف التنسيقات الموحد والهادئ (v5.5)
    Designed & Developed by: Webify Solutions © 2026
    ========================================================================== */
 
@@ -37,13 +37,18 @@ html[lang="en"] button {
   font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
 }
 
+html[dir="ltr"] .back-link i,
+html[dir="ltr"] .more-menu-item > i.fa-chevron-left {
+  transform: rotate(180deg);
+}
+
+
 html, body {
   background-color: var(--bg-color);
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* clip يحافظ على ثبات الهيدر 100% بدون أي سكرول أفقي */
   overflow-x: clip;
   max-width: 100%;
   padding-bottom: 68px;
@@ -55,7 +60,7 @@ main {
 }
 
 /* =====================================
-   1. الهيدر الفاتح والهادي (Light Airy Sticky Header)
+   1. الهيدر الفاتح والهادي (Ultra-Clean Header)
 ===================================== */
 .app-header {
   background: rgba(255, 255, 255, 0.96) !important;
@@ -76,16 +81,17 @@ main {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
 }
 
 .brand-section, .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   text-decoration: none;
   min-width: 0;
+  flex: 1;
 }
 
 .brand-logo, .header-logo {
@@ -107,20 +113,20 @@ main {
 
 .brand-title {
   margin: 0;
-  font-size: 1.06rem;
+  font-size: 1.08rem;
   font-weight: 800;
   color: var(--primary);
   line-height: 1.15;
 }
 
 .brand-sub, .brand-subtitle {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 155px;
+  max-width: 100%;
 }
 
 .header-actions {
@@ -136,9 +142,9 @@ main {
   justify-content: center;
   gap: 5px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 12px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -152,17 +158,6 @@ main {
   background: var(--primary-soft);
   border-color: #bfe0e2;
   color: var(--primary);
-}
-
-.hdr-reviews-btn {
-  background: #FFFBF0;
-  border-color: #FDE68A;
-  color: #B45309;
-}
-
-.hdr-reviews-btn:hover {
-  background: #FEF3C7;
-  color: #92400E;
 }
 
 .hdr-install-btn {
@@ -197,7 +192,6 @@ main {
   color: #ffffff;
 }
 
-/* الهيدر الغامق فقط للوحة التحكم */
 .admin-header {
   background: var(--primary) !important;
   border-bottom: none;
@@ -211,11 +205,11 @@ main {
 }
 
 /* =====================================
-   2. شريط البحث الظاهر + فلتر المنطقة (فوق الهوم بشكل هادي)
+   2. شريط البحث الذكي (مصغّر ويتمدد بنعومة عند الضغط)
 ===================================== */
 .hero-controls-wrap {
   max-width: 1120px;
-  margin: 12px auto 6px;
+  margin: 10px auto 4px;
   padding: 0 14px;
   display: flex;
   flex-direction: column;
@@ -225,36 +219,52 @@ main {
 .search-row-modern {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   width: 100%;
 }
 
 .search-box-modern {
-  flex: 1;
+  flex: 0 1 185px;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: #ffffff;
   border: 1.5px solid #dce4ea;
-  border-radius: 14px;
-  padding: 0 12px;
-  height: 44px;
+  border-radius: 999px;
+  padding: 0 13px;
+  height: 38px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: text;
+  transition: flex-basis 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+              flex-grow 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.22s ease,
+              border-radius 0.22s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
 }
 
-.search-box-modern:focus-within {
+.search-row-modern.is-expanded .search-box-modern {
+  flex: 1 1 100%;
+  height: 44px;
+  border-radius: 14px;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.08);
+  box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.09);
 }
 
 .search-box-modern input {
   border: none;
   background: transparent;
   width: 100%;
+  min-width: 0;
   outline: none;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text-main);
+}
+
+.search-row-modern.is-expanded .search-box-modern input {
+  font-size: 0.86rem;
 }
 
 .search-clear-x {
@@ -272,27 +282,45 @@ main {
   flex-shrink: 0;
 }
 
+.search-row-modern.is-expanded .search-clear-x {
+  display: inline-flex;
+}
+
 .area-select-modern {
-  height: 44px;
-  padding: 0 10px;
-  border-radius: 14px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
   border: 1.5px solid #dce4ea;
   background: #ffffff;
   color: var(--primary);
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   outline: none;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
-  max-width: 138px;
+  max-width: 155px;
   flex-shrink: 0;
+  transition: max-width 0.24s ease, opacity 0.2s ease, padding 0.24s ease, border-width 0.2s ease, height 0.22s ease;
 }
 
 .area-select-modern:focus {
   border-color: var(--primary);
 }
 
-/* تنبيه هادي وخفيف ومش ثابت في الهيدر */
+@media (max-width: 639px) {
+  .search-row-modern.is-expanded {
+    gap: 0;
+  }
+  .search-row-modern.is-expanded .area-select-modern {
+    max-width: 0;
+    opacity: 0;
+    padding: 0;
+    border-width: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+
 .subtle-trust-bar {
   display: flex;
   align-items: center;
@@ -341,20 +369,137 @@ main {
 }
 
 /* =====================================
-   3. شريط الفلاتر والأقسام (Clean Pills)
+   2.5 بانر الإعلانات المتحرك بالصور (Promo Slider)
+===================================== */
+.promo-banner-wrap {
+  max-width: 1120px;
+  margin: 6px auto 4px;
+  padding: 0 14px;
+}
+
+.promo-slider-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.promo-slider-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.promo-slide {
+  min-width: 100%;
+  width: 100%;
+  flex-shrink: 0;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--primary-soft);
+}
+
+.promo-slide.is-clickable {
+  cursor: pointer;
+}
+
+.promo-banner-img {
+  width: 100%;
+  aspect-ratio: 1000 / 280;
+  min-height: 94px;
+  max-height: 152px;
+  object-fit: cover;
+  display: block;
+}
+
+.promo-ad-pill {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 10px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.promo-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  z-index: 3;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.promo-arrow:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.promo-arrow-prev { left: 10px; }
+.promo-arrow-next { right: 10px; }
+
+@media (min-width: 640px) {
+  .promo-slider-viewport.has-multi .promo-arrow {
+    display: inline-flex;
+  }
+}
+
+.promo-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.promo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.promo-dot.active {
+  width: 20px;
+  background: var(--primary);
+}
+
+/* =====================================
+   3. شريط الفلاتر المختصر والرايق
 ===================================== */
 .categories-bar-wrapper {
   max-width: 1120px;
-  margin: 6px auto 2px;
+  margin: 4px auto 2px;
   padding: 4px 14px;
   display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.categories-bar-wrapper::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .cat-pill {
@@ -370,7 +515,7 @@ main {
   transition: all 0.18s ease;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .cat-pill:hover {
@@ -384,6 +529,19 @@ main {
   color: #ffffff !important;
   border-color: var(--primary) !important;
   box-shadow: 0 3px 10px rgba(15, 76, 92, 0.18);
+}
+
+.cat-pill-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 0.68rem;
+  margin-inline-start: 2px;
 }
 
 .cat-count-badge {
@@ -411,7 +569,7 @@ main {
 }
 
 /* =====================================
-   4. الكروت الهادية بمقاس موحّد 100% (Minimalist Uniform Cards)
+   4. الكروت الهادية بمقاس موحّد 100%
 ===================================== */
 #workersList,
 .providers-grid {
@@ -451,7 +609,6 @@ main {
   border-color: #cbd8e1;
 }
 
-/* الصف الأول: الأيقونة + الاسم + النجمة + القلب والمشاركة */
 .wc-top {
   display: flex;
   align-items: center;
@@ -530,6 +687,21 @@ main {
   cursor: pointer;
 }
 
+.wc-new-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #F0FDF4;
+  color: #15803D;
+  border: 1px solid #BBF7D0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
 .wc-top-icons {
   display: flex;
   align-items: center;
@@ -564,7 +736,6 @@ main {
   color: #ef4444;
 }
 
-/* الصف الثاني: العنوان بعرض الكارت بالكامل (بدون تقطيع) + صف شارات هادي */
 .wc-info-row {
   display: flex;
   flex-direction: column;
@@ -615,7 +786,6 @@ main {
 .badge-emg { background: #fef2f2; color: #dc2626; }
 .badge-wallet { background: #f3e8ff; color: #7e22ce; }
 
-/* الصف الثالث: النبذة ثابتة سطرين بالظبط */
 .worker-bio-line {
   font-size: 0.76rem;
   color: var(--text-muted);
@@ -629,7 +799,6 @@ main {
   max-height: 2.28rem;
 }
 
-/* الصف الرابع: 3 أزرار متوازنة ونضيفة بس */
 .wc-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -695,7 +864,7 @@ main {
 }
 
 /* =====================================
-   5. نافذة تفاصيل مقدم الخدمة (تحويل/محفظة/كارت/تقييم/إبلاغ)
+   5. نافذة التفاصيل + قائمة المزيد (Burger Drawer)
 ===================================== */
 .details-sheet-overlay {
   position: fixed;
@@ -737,6 +906,83 @@ main {
   .details-sheet-card {
     border-radius: 22px;
   }
+}
+
+/* قائمة البرجر منيو الشيك */
+.more-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.more-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid #e6edf2;
+  background: #f8fafc;
+  color: var(--text-main);
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.more-menu-item:hover {
+  background: var(--primary-soft);
+  border-color: #bfe0e2;
+  transform: translateY(-1px);
+}
+
+.more-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.more-menu-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.more-menu-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.more-menu-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.more-menu-sub {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.more-menu-badge {
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
 .wallet-transfer-box {
@@ -849,7 +1095,6 @@ main {
   cursor: pointer;
 }
 
-/* Toast الإشعارات العائم */
 .az-toast {
   position: fixed;
   top: 70px;
@@ -1015,13 +1260,15 @@ main {
   justify-content: center;
   gap: 2px;
   color: #475569;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   cursor: pointer;
-  padding: 5px 6px;
+  padding: 5px 4px;
   border-radius: 12px;
   transition: all 0.18s ease;
   flex: 1;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .nav-item:active, .nav-item.active {
@@ -1029,24 +1276,31 @@ main {
   transform: scale(0.95);
 }
 
+/* إبراز لطيف ودافئ لزر سجّل خدمتك بدون مزاحمة زر الأقسام */
+.nav-item.nav-join-accent {
+  color: #C2410C;
+  background: #FFF7ED;
+  border: 1px solid #FFEDD5;
+  margin: 0 2px;
+}
+
+.nav-item.nav-join-accent:hover {
+  background: #FFEDD5;
+  color: #9A3412;
+}
+
 .nav-item.nav-cats-highlight {
   background: var(--primary);
   color: #ffffff !important;
   border-radius: 14px;
   padding: 6px 4px;
-  margin: 0 2px;
+  margin: 0 3px;
   box-shadow: 0 3px 10px rgba(15, 76, 92, 0.22);
 }
 
 .nav-icon {
   width: 20px;
   height: 20px;
-}
-
-#openSugModalBtn {
-  bottom: 74px !important;
-  inset-inline-end: 14px !important;
-  z-index: 999 !important;
 }
 
 /* =====================================
@@ -1346,7 +1600,16 @@ main {
     gap: 14px;
   }
 
-  .brand-sub { max-width: 260px; }
+  .search-box-modern {
+    flex: 0 1 260px;
+  }
+  .search-row-modern.is-expanded .search-box-modern {
+    flex: 1 1 auto;
+  }
+  .search-row-modern.is-expanded .area-select-modern {
+    height: 44px;
+    border-radius: 14px;
+  }
   .area-select-modern { max-width: 185px; font-size: 0.82rem; }
 }
 
@@ -1354,6 +1617,7 @@ main {
   html, body { padding-bottom: 0; }
 
   .hero-controls-wrap,
+  .promo-banner-wrap,
   .categories-bar-wrapper,
   .active-cat-header,
   #workersList,
@@ -1378,11 +1642,11 @@ main {
     bottom: auto;
     inset-inline-start: 18px;
     inset-inline-end: auto;
-    width: 66px;
+    width: 68px;
     height: auto;
     flex-direction: column;
-    padding: 14px 6px;
-    gap: 10px;
+    padding: 14px 5px;
+    gap: 9px;
     border-radius: 32px;
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-md);
@@ -1391,33 +1655,34 @@ main {
   .nav-item {
     padding: 7px 2px;
     width: 100%;
+    font-size: 0.61rem;
+  }
+
+  .nav-item.nav-join-accent {
+    width: 58px;
+    margin: 0 auto;
+    padding: 6px 2px;
   }
 
   .nav-item.nav-cats-highlight {
     width: 58px;
     padding: 7px 3px;
-    font-size: 0.63rem;
+    font-size: 0.62rem;
     margin: 0 auto;
-  }
-
-  #openSugModalBtn {
-    bottom: 22px !important;
-    inset-inline-end: 24px !important;
   }
 }
 
 @media (max-width: 420px) {
-  .header-container { padding: 8px 10px; gap: 6px; }
-  .brand-logo { width: 34px; height: 34px; }
-  .brand-title { font-size: 0.96rem; }
-  .brand-sub { max-width: 120px; font-size: 0.64rem; }
-  .hdr-pill-btn { height: 32px; padding: 0 8px; font-size: 0.7rem; gap: 4px; }
-  .search-row-modern { gap: 6px; }
-  .area-select-modern { max-width: 118px; font-size: 0.72rem; padding: 0 6px; }
+  .header-container { padding: 8px 12px; gap: 6px; }
+  .brand-logo { width: 35px; height: 35px; }
+  .brand-title { font-size: 1rem; }
+  .brand-sub { font-size: 0.68rem; }
+  .hdr-pill-btn { height: 32px; padding: 0 9px; font-size: 0.72rem; gap: 4px; }
+  .search-box-modern { flex: 0 1 165px; padding: 0 11px; }
+  .area-select-modern { max-width: 132px; font-size: 0.73rem; padding: 0 8px; }
   .wc-name { font-size: 0.9rem; }
   .wc-mini-icon-btn { width: 28px; height: 28px; font-size: 0.76rem; }
   .wc-btn { height: 34px; font-size: 0.71rem; gap: 3px; }
-  #openSugModalBtn { padding: 7px 12px !important; font-size: 0.74rem !important; }
 }
 
 .quick-phone-box {
@@ -1452,18 +1717,7 @@ main {
   line-height: 1.45;
   margin-top: 7px;
 }
-.wallet-btn-attach {
-  background: #6B21A8;
-  color: #ffffff;
-}
-.wallet-btn-attach:hover {
-  filter: brightness(1.08);
-}
-@media (max-width: 420px) {
-  .brand-sub { max-width: 165px; font-size: 0.62rem; }
-}
 
-/* أيقونة المفضلة في شريط التنقل مع عداد صغير */
 .nav-fav-icon-wrap {
   position: relative;
   display: inline-flex;
@@ -1495,4 +1749,62 @@ main {
 .nav-item.fav-nav-active .nav-icon {
   fill: #ef4444;
   stroke: #ef4444;
+}
+/* طبقة العنوان والزرار التفاعلي فوق صورة البانر */
+.promo-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 26px 14px 10px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.45) 55%, rgba(15, 23, 42, 0) 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.promo-overlay-title {
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.promo-overlay-cta {
+  flex-shrink: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .promo-slider-viewport.has-multi .promo-overlay {
+    padding-inline: 46px;
+  }
+}
+
+@media (max-width: 480px) {
+  .promo-overlay {
+    padding: 22px 10px 8px;
+    gap: 8px;
+  }
+  .promo-overlay-title {
+    font-size: 0.78rem;
+  }
+  .promo-overlay-cta {
+    font-size: 0.66rem;
+    padding: 4px 9px;
+  }
 }

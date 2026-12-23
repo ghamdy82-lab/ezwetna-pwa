@@ -1,16 +1,18 @@
 /*
- * Azwetna Platform - Core Application Logic (v5.3)
+ * Azwetna Platform - Core Application Logic (v5.5)
  * Designed & Developed by: Webify Solutions © 2026
  */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, getDocs, addDoc, query, where, serverTimestamp, doc, updateDoc, setDoc, increment
+  collection, getDocs, getDoc, addDoc, query, where, serverTimestamp, doc, updateDoc, setDoc, increment
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
 const TELEGRAM_PROXY_URL = "https://azwetna-alerts.ghamdy82.workers.dev";
+const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2364748b'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 20c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E";
+
 async function sendTelegramAlert(text) {
   if (!TELEGRAM_PROXY_URL) return;
   try {
@@ -39,7 +41,6 @@ const db = initializeFirestore(app, {
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
-// تفعيل Firebase Analytics بأمان (بدون تعطيل التطبيق لو فيه AdBlocker)
 isAnalyticsSupported().then((ok) => {
   if (ok) {
     try { getAnalytics(app); } catch (_) {}
@@ -80,9 +81,8 @@ function nameLabel(name) {
 
 // =========================================================================
 // 0.5 مدير النوافذ مع زر الرجوع في الموبايل (History API Modal Stack)
-// يمنع خروج التطبيق عند الضغط على زر الرجوع أثناء فتح أي نافذة
 // =========================================================================
-const CLASS_MODALS = new Set(['workerDetailsModal', 'profileModalOverlay']);
+const CLASS_MODALS = new Set(['workerDetailsModal', 'profileModalOverlay', 'moreMenuModal']);
 const openModalStack = [];
 let suppressPopCount = 0;
 
@@ -104,10 +104,28 @@ function showModalElement(id) {
 window.openAzModal = function(id) {
   showModalElement(id);
   const existingIdx = openModalStack.indexOf(id);
-  if (existingIdx !== -1) openModalStack.splice(existingIdx, 1);
+  if (existingIdx !== -1) {
+    openModalStack.splice(existingIdx, 1);
+    openModalStack.push(id);
+    try { window.history.replaceState({ azModal: id }, ''); } catch (_) {}
+    return;
+  }
   openModalStack.push(id);
   try {
     window.history.pushState({ azModal: id }, '');
+  } catch (_) {}
+};
+
+window.switchAzModal = function(fromId, toId) {
+  hideModalElement(fromId);
+  const fromIdx = openModalStack.lastIndexOf(fromId);
+  if (fromIdx !== -1) openModalStack.splice(fromIdx, 1);
+  showModalElement(toId);
+  const toIdx = openModalStack.indexOf(toId);
+  if (toIdx !== -1) openModalStack.splice(toIdx, 1);
+  openModalStack.push(toId);
+  try {
+    window.history.replaceState({ azModal: toId }, '');
   } catch (_) {}
 };
 
@@ -173,19 +191,20 @@ async function copyToClipboard(text) {
 }
 
 // =========================================================================
-// 1. الحالة العامة + إحصائيات الزوار الخفيفة + تسجيل البحث الفارغ
+// 1. الحالة العامة + إحصائيات الزوار + تسجيل البحث الفارغ
 // =========================================================================
 let allWorkers = [];
 let allCategories = [];
+let promoBanners = [];
 let currentCategory = "all";
 let currentAreaFilter = "all";
 let currentUser = null;
-let pendingAction = null; // Object: { type, workerId, workerName }
+let pendingAction = null;
 let openDetailWorkerId = null;
 const PAGE_SIZE = 12;
 let visibleCount = PAGE_SIZE;
+const cardImageCache = new Map();
 
-// تسجيل زيارة واحدة لكل جلسة (لا يستهلك باقة Firestore)
 async function trackVisitOncePerSession() {
   try {
     if (sessionStorage.getItem('az_visit_logged_v5') === '1') return;
@@ -257,6 +276,222 @@ function scheduleMissedSearchLog(rawTerm) {
 }
 
 // =========================================================================
+// 1.5 بانر الإعلانات المتحرك بالصور (Promo Slider Engine)
+// =========================================================================
+let promoIndex = 0;
+let promoTimer = null;
+const BANNERS_CACHE_KEY = 'azwetna_banners_cache_v55';
+const BANNERS_TTL_MS = 5 * 60 * 1000;
+
+function getTodayIsoDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function stopPromoAutoPlay() {
+  if (promoTimer) {
+    clearInterval(promoTimer);
+    promoTimer = null;
+  }
+}
+
+function startPromoAutoPlay() {
+  stopPromoAutoPlay();
+  if (promoBanners.length <= 1) return;
+  promoTimer = setInterval(() => {
+    goToPromoSlide((promoIndex + 1) % promoBanners.length);
+  }, 4500);
+}
+
+function goToPromoSlide(idx) {
+  if (!promoBanners.length) return;
+  promoIndex = ((idx % promoBanners.length) + promoBanners.length) % promoBanners.length;
+  const track = document.getElementById('promoSliderTrack');
+  if (track) {
+    track.style.transform = `translateX(-${promoIndex * 100}%)`;
+  }
+  const dotsWrap = document.getElementById('promoSliderDots');
+  if (dotsWrap) {
+    dotsWrap.querySelectorAll('.promo-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === promoIndex);
+    });
+  }
+}
+
+function handleBannerClick(banner) {
+  if (!banner) return;
+  const type = banner.actionType || 'none';
+  const val = (banner.actionValue || '').trim();
+  if (type === 'category' && val) {
+    window.selectCategory(val);
+    document.getElementById('activeCategoryHeader')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (type === 'worker' && val) {
+    window.openWorkerDetailsModal(val);
+  } else if (type === 'register') {
+    window.location.href = 'register.html';
+  } else if (type === 'link' && val) {
+    const url = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
+function renderPromoBanners() {
+  const section = document.getElementById('promoBannerSection');
+  const viewport = document.getElementById('promoSliderViewport');
+  const track = document.getElementById('promoSliderTrack');
+  const dotsWrap = document.getElementById('promoSliderDots');
+  if (!section || !viewport || !track || !dotsWrap) return;
+
+  if (!promoBanners.length) {
+    section.style.display = 'none';
+    stopPromoAutoPlay();
+    return;
+  }
+
+  section.style.display = 'block';
+  viewport.classList.toggle('has-multi', promoBanners.length > 1);
+
+   const isEn = window.getAzLang && window.getAzLang() === 'en';
+  const dirAttr = isEn ? 'ltr' : 'rtl';
+
+  track.innerHTML = promoBanners.map((b, i) => {
+    const clickable = b.actionType && b.actionType !== 'none';
+    const rawTitle = (b.title || '').trim();
+    const showOverlayText = rawTitle && !rawTitle.startsWith('#');
+    const displayTitle = showOverlayText ? (isEn ? commonLabel(rawTitle) : rawTitle) : '';
+
+    let ctaText = '';
+    if (clickable) {
+      if (b.actionType === 'worker') ctaText = isEn ? 'View Card →' : 'عرض الكارت ←';
+      else if (b.actionType === 'category') ctaText = isEn ? 'Browse →' : 'تصفح القسم ←';
+      else if (b.actionType === 'register') ctaText = isEn ? 'Register Free →' : 'سجّل مجاناً ←';
+      else if (b.actionType === 'link') ctaText = isEn ? 'Open →' : 'تواصل الآن ←';
+    }
+
+    return `
+      <div class="promo-slide ${clickable ? 'is-clickable' : ''}" data-bidx="${i}" role="${clickable ? 'button' : 'img'}" tabindex="${clickable ? '0' : '-1'}" aria-label="${escapeHtml(rawTitle || 'إعلان عزوتنا')}">
+        <img class="promo-banner-img" src="${escapeHtml(b.imageData)}" alt="${escapeHtml(rawTitle || 'إعلان عزوتنا')}" loading="${i === 0 ? 'eager' : 'lazy'}">
+        <span class="promo-ad-pill">${escapeHtml(t('banner_ad_badge'))}</span>
+        ${(displayTitle || ctaText) ? `
+          <div class="promo-overlay" dir="${dirAttr}">
+            ${displayTitle ? `<div class="promo-overlay-title">${escapeHtml(displayTitle)}</div>` : '<div></div>'}
+            ${ctaText ? `<span class="promo-overlay-cta">${escapeHtml(ctaText)}</span>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+
+  if (promoBanners.length > 1) {
+    dotsWrap.style.display = 'flex';
+    dotsWrap.innerHTML = promoBanners.map((_, i) => `
+      <button type="button" class="promo-dot ${i === 0 ? 'active' : ''}" data-dot="${i}" aria-label="Slide ${i + 1}"></button>
+    `).join('');
+    dotsWrap.querySelectorAll('.promo-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        goToPromoSlide(Number(dot.getAttribute('data-dot')));
+        startPromoAutoPlay();
+      });
+    });
+  } else {
+    dotsWrap.style.display = 'none';
+    dotsWrap.innerHTML = '';
+  }
+
+  track.querySelectorAll('.promo-slide').forEach(slide => {
+    slide.addEventListener('click', () => {
+      const idx = Number(slide.getAttribute('data-bidx'));
+      handleBannerClick(promoBanners[idx]);
+    });
+    slide.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const idx = Number(slide.getAttribute('data-bidx'));
+        handleBannerClick(promoBanners[idx]);
+      }
+    });
+  });
+
+  promoIndex = 0;
+  goToPromoSlide(0);
+  startPromoAutoPlay();
+}
+
+function bindPromoSliderControls() {
+  const viewport = document.getElementById('promoSliderViewport');
+  const prevBtn = document.getElementById('promoPrevBtn');
+  const nextBtn = document.getElementById('promoNextBtn');
+  if (!viewport) return;
+
+  prevBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goToPromoSlide(promoIndex - 1);
+    startPromoAutoPlay();
+  });
+  nextBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goToPromoSlide(promoIndex + 1);
+    startPromoAutoPlay();
+  });
+
+  viewport.addEventListener('mouseenter', stopPromoAutoPlay);
+  viewport.addEventListener('mouseleave', startPromoAutoPlay);
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  viewport.addEventListener('touchstart', (e) => {
+    stopPromoAutoPlay();
+    if (e.touches && e.touches[0]) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  viewport.addEventListener('touchend', (e) => {
+    if (e.changedTouches && e.changedTouches[0] && promoBanners.length > 1) {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goToPromoSlide(promoIndex + 1);
+        else goToPromoSlide(promoIndex - 1);
+      }
+    }
+    startPromoAutoPlay();
+  }, { passive: true });
+}
+
+async function loadPromoBanners() {
+  const today = getTodayIsoDate();
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(BANNERS_CACHE_KEY) || 'null');
+    if (cached && (Date.now() - cached.ts) < BANNERS_TTL_MS && Array.isArray(cached.items) && cached.items.length > 0) {
+      
+      promoBanners = cached.items.filter(b => b.imageData && (!b.expiresAt || b.expiresAt >= today));
+      renderPromoBanners();
+      return;
+    }
+  } catch (_) {}
+
+  try {
+    const snap = await getDocs(query(collection(db, "banners"), where("active", "==", true)));
+    const list = [];
+    snap.forEach(d => {
+      const item = { id: d.id, ...d.data() };
+      if (item.imageData && (!item.expiresAt || item.expiresAt >= today)) {
+        list.push(item);
+      }
+    });
+    list.sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
+    promoBanners = list;
+    try {
+      sessionStorage.setItem(BANNERS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: list }));
+    } catch (_) {}
+    renderPromoBanners();
+  } catch (_) {}
+}
+
+// =========================================================================
 // 2. محرك القرب الجغرافي (التجمع الخامس + التجمع الثالث + القطامية)
 // =========================================================================
 function normalizeArabic(text) {
@@ -268,13 +503,14 @@ function normalizeArabic(text) {
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي")
     .replace(/(^|\s)ال/g, "$1")
-    .replace(/اولي|اول/g, "1")
-    .replace(/تانيه|ثانيه|تاني|ثاني/g, "2")
-    .replace(/تالته|ثالثه|تالت|ثالث/g, "3")
-    .replace(/رابعه|رابع/g, "4")
-    .replace(/خامسه|خامس/g, "5")
-    .replace(/سادسه|سادس/g, "6")
-    .replace(/سابعه|سابع/g, "7")
+    .replace(/(^|\s)(?:اولي|اول)(?=\s|$)/g, "$11")
+    .replace(/(^|\s)(?:تانيه|ثانيه|تاني|ثاني)(?=\s|$)/g, "$12")
+    .replace(/(^|\s)(?:تالته|ثالثه|تالت|ثالث)(?=\s|$)/g, "$13")
+    .replace(/(^|\s)(?:رابعه|رابع)(?=\s|$)/g, "$14")
+    .replace(/(^|\s)(?:خامسه|خامس)(?=\s|$)/g, "$15")
+    .replace(/(^|\s)(?:سادسه|سادس)(?=\s|$)/g, "$16")
+    .replace(/(^|\s)(?:سابعه|سابع)(?=\s|$)/g, "$17")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -352,7 +588,10 @@ function evaluateProximity(userAddress, workerArea) {
   if (userLoc.mainZone && workerLoc.mainZone) {
     const steps = getZoneSteps(userLoc.mainZone, workerLoc.mainZone);
     if (steps === 0) {
-      return { rank: (userLoc.subZone && workerLoc.subZone && userLoc.subZone === workerLoc.subZone) ? 0 : 1, badgeHTML: `<span class="wc-badge badge-exact">${escapeHtml(t('badge_exact'))}</span>` };
+      return {
+        rank: (userLoc.subZone && workerLoc.subZone && userLoc.subZone === workerLoc.subZone) ? 0 : 1,
+        badgeHTML: `<span class="wc-badge badge-exact">${escapeHtml(t('badge_exact'))}</span>`
+      };
     }
     if (steps === 1) {
       return { rank: 2, badgeHTML: `<span class="wc-badge badge-near">${escapeHtml(t('badge_near'))}</span>` };
@@ -371,7 +610,6 @@ function matchesQuickArea(workerArea, areaFilter) {
   const region = classifyMainRegion(workerArea);
   if (region === areaFilter) return true;
   const norm = normalizeArabic(workerArea);
-  // لو مقدم الخدمة كاتب إنه بيغطي التجمعات والقطامية كلها يظهر في الكل
   if (!norm || norm === 'لا يوجد' || norm === 'لايوجد' || (norm.includes('تجمعات') && norm.includes('قطاميه'))) {
     return true;
   }
@@ -423,7 +661,7 @@ function formatWaNumber(raw) {
 function getPreferredWaPhone(worker) {
   const p1 = (worker.phone || '').replace(/[^0-9]/g, '');
   const p2 = (worker.phone2 || '').replace(/[^0-9]/g, '');
-  const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(p1);
+  const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(p1 && p1.length === 11);
   const p2Wa = worker.phone2Wa !== undefined ? worker.phone2Wa : false;
   if (p1 && p1Wa) return p1;
   if (p2 && p2Wa) return p2;
@@ -434,6 +672,15 @@ function getWalletDisplayPhone(worker) {
   const wp = (worker.walletPhone || '').replace(/[^0-9]/g, '');
   if (wp) return wp;
   return (worker.phone || '').replace(/[^0-9]/g, '');
+}
+
+function getWeightedScore(worker) {
+  const v = Number(worker.ratingsCount) || 0;
+  const r = Number(worker.rating) || 0;
+  if (v <= 0 || r <= 0) return 4.15;
+  const C = 4.2;
+  const m = 3;
+  return (r * v + C * m) / (v + m);
 }
 
 window.trackAction = async function(workerId, actionType, workerName = "") {
@@ -453,7 +700,7 @@ window.trackAction = async function(workerId, actionType, workerName = "") {
 };
 
 // =========================================================================
-// 3. التواصل + نسخ الرقم + بعت إيصال تحويل (محفظة / إنستاباي) بدون حفظ الرقم
+// 3. التواصل + نسخ الرقم + شات إيصال التحويل المباشر
 // =========================================================================
 window.copyWorkerNumber = async function(phoneNumber) {
   const clean = (phoneNumber || '').replace(/[^0-9]/g, '');
@@ -467,31 +714,11 @@ window.sendPaymentReceiptWa = function(workerId) {
   if (!worker) return;
   const targetWa = getPreferredWaPhone(worker) || getWalletDisplayPhone(worker);
   if (!targetWa) return;
+  showToast(t('det_send_receipt_tip'), 3800);
   const msg = encodeURIComponent(
     `السلام عليكم أ/ ${worker.name || ''}،\nده إيصال التحويل بتاع شغل النهارده 🧾✅\n— عن طريق تطبيق «عَزْوَتْنَا» (دليل التجمعات والقطامية)`
   );
   window.open(`https://wa.me/${formatWaNumber(targetWa)}?text=${msg}`, '_blank', 'noopener,noreferrer');
-};
-
-window.shareReceiptImageFile = async function(workerId, file) {
-  if (!file) return;
-  const worker = allWorkers.find(w => w.id === workerId);
-  const wName = worker ? (worker.name || '') : '';
-  const shareText = `إيصال التحويل لـ أ/ ${wName} 🧾✅ — عن طريق تطبيق «عَزْوَتْنَا»`;
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: `إيصال تحويل — ${wName}`,
-        text: shareText
-      });
-      return;
-    }
-  } catch (err) {
-    if (err && err.name === 'AbortError') return;
-  }
-  showToast(t('toast_receipt_share_fallback'), 4000);
-  setTimeout(() => window.sendPaymentReceiptWa(workerId), 350);
 };
 
 window.shareWorkerCard = async function(workerId) {
@@ -512,6 +739,21 @@ window.shareWorkerCard = async function(workerId) {
   showToast(ok ? t('toast_card_link_copied') : cardUrl, 3200);
 };
 
+async function triggerShareApp() {
+  const officialUrl = "https://azwetna.web.app/";
+  const shareText = t('share_app_text');
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t('share_app_title'), text: shareText, url: officialUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyToClipboard(`${shareText}\n${officialUrl}`);
+  showToast(ok ? t('toast_app_link_copied') : officialUrl, 3000);
+}
+
 window.handleContactClick = function(workerId, mode) {
   const worker = allWorkers.find(w => w.id === workerId);
   if (!worker) return;
@@ -520,7 +762,7 @@ window.handleContactClick = function(workerId, mode) {
   const cleanPhone2 = (worker.phone2 || '').replace(/[^0-9]/g, '');
 
   const p1Call = worker.phone1Call !== undefined ? worker.phone1Call : Boolean(cleanPhone1);
-  const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(cleanPhone1);
+  const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(cleanPhone1 && cleanPhone1.length === 11);
   const p2Call = worker.phone2Call !== undefined ? worker.phone2Call : Boolean(cleanPhone2);
   const p2Wa = worker.phone2Wa !== undefined ? worker.phone2Wa : false;
 
@@ -545,7 +787,7 @@ window.handleContactClick = function(workerId, mode) {
     trackAction(worker.id, mode, worker.name);
     if (mode === 'call') {
       showToast(t('toast_call_tip'), 3500);
-      setTimeout(() => { window.location.href = `tel:${options[0].num}`; }, 220);
+      window.location.href = `tel:${options[0].num}`;
     } else {
       window.open(`https://wa.me/${formatWaNumber(options[0].num)}?text=${waMsg}`, '_blank', 'noopener,noreferrer');
     }
@@ -598,7 +840,7 @@ window.handleContactClick = function(workerId, mode) {
 };
 
 // =========================================================================
-// 4. درج التفاصيل الكامل (Bottom Sheet) — يخلّي الكارت نضيف وكل المميزات هنا
+// 4. درج التفاصيل الكامل (Bottom Sheet)
 // =========================================================================
 function buildSocialMeta(url) {
   const fullUrl = url.startsWith('http') ? url : `https://${url}`;
@@ -611,7 +853,7 @@ function buildSocialMeta(url) {
   return { url: fullUrl, bg: '#0f4c5c', icon: 'fa-solid fa-globe' };
 }
 
-window.openWorkerDetailsModal = function(workerId) {
+window.openWorkerDetailsModal = function(workerId, reRenderOnly = false) {
   const worker = allWorkers.find(w => w.id === workerId);
   if (!worker) return;
   openDetailWorkerId = workerId;
@@ -621,8 +863,12 @@ window.openWorkerDetailsModal = function(workerId) {
   if (!modal || !content) return;
 
   const iconEmoji = getProfessionIcon(worker);
-  const ratingVal = Number(worker.rating || 5.0).toFixed(1);
-  const ratingCount = worker.ratingsCount || 0;
+  const ratingCount = Number(worker.ratingsCount) || 0;
+  const ratingVal = Number(worker.rating || 0).toFixed(1);
+  const ratingPillHtml = ratingCount > 0
+    ? `<span class="wc-star-pill"><i class="fa-solid fa-star" style="color:#f59e0b; font-size:0.65rem;"></i> ${ratingVal} (${ratingCount})</span>`
+    : `<span class="wc-new-pill">${escapeHtml(t('badge_new'))}</span>`;
+
   const rawArea = (worker.area || '').trim();
   const displayArea = (!rawArea || rawArea === 'لا يوجد' || rawArea === 'لايوجد') ? t('default_area') : areaLabel(rawArea);
 
@@ -636,12 +882,12 @@ window.openWorkerDetailsModal = function(workerId) {
   const cleanBio = rawBio.replace(urlRegex, '').replace(/\(\s*\)/g, '').replace(/[\s()]+$/g, '').trim();
   const displayBio = cleanBio ? commonLabel(cleanBio) : t('default_bio');
   const displayExp = worker.experience ? commonLabel(worker.experience) : '';
-  const hasCard = Boolean(worker.cardImage || worker.photoUrl);
+  const hasCard = Boolean(worker.hasCard || worker.cardImage || worker.photoUrl);
 
   const cleanPhone1 = (worker.phone || '').replace(/[^0-9]/g, '');
   const cleanPhone2 = (worker.phone2 || '').replace(/[^0-9]/g, '');
   const p1Call = worker.phone1Call !== undefined ? worker.phone1Call : Boolean(cleanPhone1);
-  const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(cleanPhone1);
+  const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(cleanPhone1 && cleanPhone1.length === 11);
   const p2Call = worker.phone2Call !== undefined ? worker.phone2Call : Boolean(cleanPhone2);
   const p2Wa = worker.phone2Wa !== undefined ? worker.phone2Wa : false;
   const hasAnyCall = (cleanPhone1 && p1Call) || (cleanPhone2 && p2Call);
@@ -664,10 +910,6 @@ window.openWorkerDetailsModal = function(workerId) {
           <button type="button" id="detCopyNumBtn" class="wallet-btn wallet-btn-copy">${escapeHtml(t('det_copy_num'))}</button>
           <button type="button" id="detReceiptBtn" class="wallet-btn wallet-btn-receipt">${escapeHtml(t('det_send_receipt'))}</button>
         </div>
-        <input type="file" id="detReceiptFileInput" accept="image/*" style="display:none;">
-        <button type="button" id="detAttachReceiptBtn" class="wallet-btn wallet-btn-attach" style="width:100%; margin-top:8px;">
-          ${escapeHtml(t('det_attach_receipt'))}
-        </button>
       </div>
     ` : `
       <div class="quick-phone-box">
@@ -677,10 +919,9 @@ window.openWorkerDetailsModal = function(workerId) {
           <span dir="ltr">${escapeHtml(transferNum)}</span>
         </div>
         <div class="wallet-actions-row">
-          <button type="button" id="detCopyNumBtn" class="wallet-btn" style="background:#fff; color:var(--primary); border:1px solid #cbd5e1;">${escapeHtml(t('det_copy_num'))}</button>
-          <button type="button" id="detAttachReceiptBtn" class="wallet-btn wallet-btn-receipt">${escapeHtml(t('det_attach_receipt'))}</button>
+          <button type="button" id="detCopyNumBtn" class="wallet-btn" style="background:#fff; color:var(--primary); border:1px solid #cbd5e1; ${hasAnyWa ? '' : 'grid-column:1/-1;'}">${escapeHtml(t('det_copy_num'))}</button>
+          ${hasAnyWa ? `<button type="button" id="detReceiptBtn" class="wallet-btn wallet-btn-receipt">${escapeHtml(t('det_send_receipt'))}</button>` : ''}
         </div>
-        <input type="file" id="detReceiptFileInput" accept="image/*" style="display:none;">
         <div class="quick-phone-note">ℹ️ ${escapeHtml(t('det_quick_phone_note'))}</div>
       </div>
     `
@@ -694,7 +935,7 @@ window.openWorkerDetailsModal = function(workerId) {
           <h3 dir="auto" style="margin:0; font-size:1.05rem; font-weight:800; color:#0f172a; line-height:1.3;">${escapeHtml(nameLabel(worker.name))}</h3>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
             <span style="background:var(--primary-soft); color:var(--primary); padding:2px 9px; border-radius:999px; font-size:0.74rem; font-weight:800;">${escapeHtml(catLabel(worker.job || ''))}</span>
-            <span class="wc-star-pill"><i class="fa-solid fa-star" style="color:#f59e0b; font-size:0.65rem;"></i> ${ratingVal} (${ratingCount})</span>
+            ${ratingPillHtml}
             ${worker.isEmergency ? `<span class="wc-badge badge-emg">${escapeHtml(t('badge_emergency'))}</span>` : ''}
             ${hasConfirmedWallet ? `<span class="wc-badge badge-wallet">${escapeHtml(t('badge_wallet'))}</span>` : ''}
           </div>
@@ -709,7 +950,6 @@ window.openWorkerDetailsModal = function(workerId) {
       <div dir="auto" style="color:#475569; line-height:1.6;">${escapeHtml(displayBio)}</div>
     </div>
 
-    <!-- أزرار الاتصال والواتساب المباشرة -->
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
       <button type="button" id="detCallBtn" class="wc-btn wc-btn-call" style="height:40px;" ${hasAnyCall ? '' : 'disabled'}>
         <i class="fa-solid fa-phone"></i> <span>${escapeHtml(t('btn_call'))}</span>
@@ -719,10 +959,8 @@ window.openWorkerDetailsModal = function(workerId) {
       </button>
     </div>
 
-    <!-- صندوق المحفظة (اختياري للمشتركين فقط) أو النسخ السريع للرقم -->
     ${paymentSectionHtml}
 
-    <!-- باقي الإجراءات (الكارت / الرابط / التقييم / الآراء / المشاركة) -->
     <div class="details-secondary-grid">
       <button type="button" id="detRateBtn" class="det-sec-btn" style="background:#FFFBEB; border-color:#FDE68A; color:#B45309;">${escapeHtml(t('det_rate'))}</button>
       <button type="button" id="detReviewsBtn" class="det-sec-btn">${escapeHtml(t('det_reviews'))} (${ratingCount})</button>
@@ -740,37 +978,27 @@ window.openWorkerDetailsModal = function(workerId) {
   document.getElementById('detCopyNumBtn')?.addEventListener('click', () => window.copyWorkerNumber(transferNum));
   document.getElementById('detReceiptBtn')?.addEventListener('click', () => window.sendPaymentReceiptWa(worker.id));
 
-  const receiptFileInp = document.getElementById('detReceiptFileInput');
-  document.getElementById('detAttachReceiptBtn')?.addEventListener('click', () => receiptFileInp?.click());
-  receiptFileInp?.addEventListener('change', (ev) => {
-    const f = ev.target.files?.[0];
-    if (f) window.shareReceiptImageFile(worker.id, f);
-    ev.target.value = '';
-  });
-
   document.getElementById('detRateBtn')?.addEventListener('click', () => {
-    closeWorkerDetailsModal();
-    window.openRatingModal(worker.id, worker.name);
+    window.openRatingModal(worker.id, worker.name, 'workerDetailsModal');
   });
   document.getElementById('detReviewsBtn')?.addEventListener('click', () => {
-    closeWorkerDetailsModal();
-    window.viewWorkerReviews(worker.id, worker.name);
+    window.viewWorkerReviews(worker.id, worker.name, 'workerDetailsModal');
   });
   document.getElementById('detCardBtn')?.addEventListener('click', () => window.openWorkerCardModal(worker.id));
   document.getElementById('detShareBtn')?.addEventListener('click', () => window.shareWorkerCard(worker.id));
   document.getElementById('detReportBtn')?.addEventListener('click', () => {
-    closeWorkerDetailsModal();
-    openReportModal(worker.id, worker.name);
+    openReportModal(worker.id, worker.name, 'workerDetailsModal');
   });
 
-  window.openAzModal('workerDetailsModal');
+  if (!reRenderOnly) {
+    window.openAzModal('workerDetailsModal');
+  }
 };
 
 function closeWorkerDetailsModal() {
   window.closeAzModal('workerDetailsModal', false);
 }
 
-// إغلاق درج التفاصيل بالضغط خارج الكارت
 document.getElementById('workerDetailsModal')?.addEventListener('click', (e) => {
   if (e.target.id === 'workerDetailsModal') closeWorkerDetailsModal();
 });
@@ -778,14 +1006,15 @@ document.getElementById('workerDetailsModal')?.addEventListener('click', (e) => 
 // =========================================================================
 // 5. الإبلاغ السريع عن مشكلة / رقم لا يرد
 // =========================================================================
-function openReportModal(workerId, workerName) {
+function openReportModal(workerId, workerName, fromModalId = null) {
   const modal = document.getElementById('reportModal');
   if (!modal) return;
   document.getElementById('reportWorkerId').value = workerId;
   document.getElementById('reportWorkerName').value = workerName || '';
   document.getElementById('reportWorkerLabel').textContent = `${nameLabel(workerName || '')} — ${t('report_sub')}`;
   document.getElementById('reportNote').value = '';
-  window.openAzModal('reportModal');
+  if (fromModalId) window.switchAzModal(fromModalId, 'reportModal');
+  else window.openAzModal('reportModal');
 }
 
 document.getElementById('reportWorkerForm')?.addEventListener('submit', async (e) => {
@@ -813,16 +1042,16 @@ document.getElementById('reportWorkerForm')?.addEventListener('submit', async (e
     });
     await sendTelegramAlert(`${fullMsg}\n👤 المبلّغ: ${currentUser ? currentUser.displayName : 'زائر'}`);
     window.closeAzModal('reportModal', false);
-    showToast('✅ شكراً ليك! وصلنا البلاغ وهنراجعه فوراً.', 3200);
+    showToast(t('toast_report_sent'), 3200);
   } catch (_) {
-    alert("تعذر إرسال البلاغ حالياً، حاول مرة أخرى.");
+    alert(t('err_generic'));
   } finally {
     btn.disabled = false;
   }
 });
 
 // =========================================================================
-// 6. التقييم الذكي بعد التواصل + الكارت + المفضلة + تسجيل الدخول
+// 6. التقييم الذكي + عرض الكارت بتحميل كسول (Lazy-load) + المفضلة
 // =========================================================================
 function checkSmartReviewBanner() {
   const banner = document.getElementById("smartReviewBanner");
@@ -851,27 +1080,64 @@ function checkSmartReviewBanner() {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") checkSmartReviewBanner();
+  if (document.visibilityState === "visible") {
+    checkSmartReviewBanner();
+    startPromoAutoPlay();
+  } else {
+    stopPromoAutoPlay();
+  }
 });
 
-window.openWorkerCardModal = function(workerId) {
+window.openWorkerCardModal = async function(workerId) {
   const worker = allWorkers.find(w => w.id === workerId);
   if (!worker) return;
-  const cardData = worker.cardImage || worker.photoUrl;
-  if (!cardData) return;
 
   const modal = document.getElementById("cardViewerModal");
   const title = document.getElementById("cardModalTitle");
   const img = document.getElementById("cardModalImg");
+  const loadingEl = document.getElementById("cardModalLoading");
   const downloadBtn = document.getElementById("downloadCardBtn");
+  if (!modal || !img) return;
 
   if (title) title.textContent = `🪪 ${nameLabel(worker.name)}`;
-  if (img) img.src = cardData;
+  window.openAzModal("cardViewerModal");
+
+  let cardData = worker.cardImage || worker.photoUrl || cardImageCache.get(workerId) || "";
+
+  if (!cardData && worker.hasCard) {
+    img.style.display = "none";
+    if (downloadBtn) downloadBtn.style.display = "none";
+    if (loadingEl) {
+      loadingEl.textContent = t('loading_card');
+      loadingEl.style.display = "block";
+    }
+    try {
+      const cardSnap = await getDoc(doc(db, "workerCards", workerId));
+      if (cardSnap.exists() && cardSnap.data().cardImage) {
+        cardData = cardSnap.data().cardImage;
+        cardImageCache.set(workerId, cardData);
+      }
+    } catch (_) {}
+  }
+
+  if (!cardData) {
+    img.style.display = "none";
+    if (downloadBtn) downloadBtn.style.display = "none";
+    if (loadingEl) {
+      loadingEl.textContent = t('no_card_found');
+      loadingEl.style.display = "block";
+    }
+    return;
+  }
+
+  if (loadingEl) loadingEl.style.display = "none";
+  img.style.display = "block";
+  img.src = cardData;
   if (downloadBtn) {
+    downloadBtn.style.display = "inline-flex";
     downloadBtn.href = cardData;
     downloadBtn.download = `azwetna-${(worker.name || 'card').replace(/\s+/g, '-')}.jpg`;
   }
-  if (modal) window.openAzModal("cardViewerModal");
 };
 
 function getFavorites() {
@@ -905,8 +1171,6 @@ onAuthStateChanged(auth, (user) => {
   const profileLoggedInText = document.getElementById('profileLoggedInText');
 
   if (user) {
-    window.closeAzModal("loginModal", false);
-
     if (navAvatar && navAvatarContainer && user.photoURL) {
       navAvatar.src = user.photoURL;
       navAvatarContainer.style.border = "2px solid #10b981";
@@ -920,14 +1184,19 @@ onAuthStateChanged(auth, (user) => {
 
     if (pendingAction && pendingAction.type === 'suggestion') {
       autoFillSavedPhone();
-      window.openAzModal("sugModal");
+      window.switchAzModal("loginModal", "sugModal");
     } else if (pendingAction && pendingAction.type === 'rate') {
-      window.openRatingModal(pendingAction.workerId, pendingAction.workerName);
+      const act = pendingAction;
+      pendingAction = null;
+      window.openRatingModal(act.workerId, act.workerName, "loginModal");
+      return;
+    } else if (openModalStack.includes("loginModal")) {
+      window.closeAzModal("loginModal", false);
     }
     pendingAction = null;
   } else {
     if (navAvatar && navAvatarContainer) {
-      navAvatar.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+      navAvatar.src = DEFAULT_AVATAR_SVG;
       navAvatarContainer.style.border = "2px solid transparent";
     }
     if (logoutSection) logoutSection.style.display = "none";
@@ -940,7 +1209,7 @@ async function handleGoogleSignIn() {
   try {
     await signInWithPopup(auth, provider);
   } catch (_) {
-    alert("تعذر تسجيل الدخول، تأكد من فتح الموقع عبر الرابط الرسمي.");
+    alert(t('err_login'));
   }
 }
 
@@ -948,18 +1217,63 @@ document.getElementById("googleLoginBtn")?.addEventListener("click", handleGoogl
 document.getElementById("profileGoogleLoginBtn")?.addEventListener("click", handleGoogleSignIn);
 
 // =========================================================================
-// 7. التصنيفات + الكروت الموحّدة الهادية + كاش موفر للقراءات
+// 7. شريط الفلترة الهادئ المختصر + البحث القابل للتمدد
 // =========================================================================
 const workersList = document.getElementById("workersList");
+const searchRowModern = document.getElementById("searchRowModern");
+const searchBoxModern = document.getElementById("searchBoxModern");
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
 const areaQuickFilter = document.getElementById("areaQuickFilter");
 const categoriesBar = document.getElementById("categoriesBar");
 
+function syncSearchPlaceholder() {
+  if (!searchInput || !searchRowModern) return;
+  const expanded = searchRowModern.classList.contains("is-expanded");
+  searchInput.setAttribute("placeholder", expanded ? t('search_placeholder') : t('search_short_ph'));
+}
+
+function expandSearchBar() {
+  if (!searchRowModern) return;
+  searchRowModern.classList.add("is-expanded");
+  syncSearchPlaceholder();
+}
+
+function collapseSearchBarIfEmpty() {
+  if (!searchRowModern || !searchInput) return;
+  if (!searchInput.value.trim()) {
+    searchRowModern.classList.remove("is-expanded");
+    syncSearchPlaceholder();
+  }
+}
+
+searchBoxModern?.addEventListener("click", () => {
+  expandSearchBar();
+  searchInput?.focus();
+});
+
+searchInput?.addEventListener("focus", expandSearchBar);
+searchInput?.addEventListener("blur", () => {
+  setTimeout(collapseSearchBarIfEmpty, 160);
+});
+
+clearSearchBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (searchInput) {
+    searchInput.value = "";
+    searchInput.blur();
+  }
+  searchRowModern?.classList.remove("is-expanded");
+  syncSearchPlaceholder();
+  filterWorkers(true);
+});
+
 window.selectCategory = function(catId) {
   currentCategory = catId;
   visibleCount = PAGE_SIZE;
-  window.closeAzModal("allCategoriesModal", false);
+  if (openModalStack.includes("allCategoriesModal")) {
+    window.closeAzModal("allCategoriesModal", false);
+  }
   renderCategoriesUI();
   filterWorkers(true);
 };
@@ -981,34 +1295,49 @@ function renderCategoriesUI() {
     navFavsBadgeEl.textContent = String(favsCount);
     navFavsBadgeEl.style.display = favsCount > 0 ? "inline-flex" : "none";
   }
+
   const emgCount = allWorkers.filter(w => Boolean(w.isEmergency)).length;
   const walletCount = allWorkers.filter(w => Boolean(w.acceptsWallet)).length;
-
   const sortedCats = [...allCategories].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
-  const topQuickCats = sortedCats.filter(c => (counts[c.id] || 0) > 0).slice(0, 4);
 
-  const selectedCatObj = allCategories.find(c => c.id === currentCategory);
-  if (selectedCatObj && !topQuickCats.some(c => c.id === selectedCatObj.id)) {
-    topQuickCats.unshift(selectedCatObj);
+  let activeSelectionChip = "";
+  if (currentCategory !== "all" && currentCategory !== "emergency") {
+    let chipLabel = "";
+    let chipCount = 0;
+    if (currentCategory === "favs") {
+      chipLabel = t('cat_favs');
+      chipCount = favsCount;
+    } else if (currentCategory === "wallet") {
+      chipLabel = t('cat_wallet');
+      chipCount = walletCount;
+    } else {
+      const selectedCatObj = allCategories.find(c => c.id === currentCategory);
+      if (selectedCatObj) {
+        chipLabel = `${selectedCatObj.icon || '🛠️'} ${catLabel(selectedCatObj.name)}`;
+        chipCount = counts[selectedCatObj.id] || 0;
+      }
+    }
+    if (chipLabel) {
+      activeSelectionChip = `
+        <button type="button" class="cat-pill active" data-cat-pick="all" title="${escapeHtml(t('clear_filter_title'))}">
+          <span>${escapeHtml(chipLabel)}</span>
+          <span class="cat-count-badge">${chipCount}</span>
+          <span class="cat-pill-clear">✕</span>
+        </button>
+      `;
+    }
   }
 
   categoriesBar.innerHTML = `
     <button type="button" class="cat-pill ${currentCategory === 'all' ? 'active' : ''}" data-cat-pick="all">
       ${escapeHtml(t('cat_all'))} <span class="cat-count-badge">${allWorkers.length}</span>
     </button>
-    <button type="button" class="cat-pill ${currentCategory === 'emergency' ? 'active' : ''}" data-cat-pick="emergency">
-      ${escapeHtml(t('cat_emergency'))} <span class="cat-count-badge">${emgCount}</span>
-    </button>
-    ${walletCount > 0 ? `
-      <button type="button" class="cat-pill ${currentCategory === 'wallet' ? 'active' : ''}" data-cat-pick="wallet">
-        ${escapeHtml(t('cat_wallet'))} <span class="cat-count-badge">${walletCount}</span>
+    ${emgCount > 0 ? `
+      <button type="button" class="cat-pill ${currentCategory === 'emergency' ? 'active' : ''}" data-cat-pick="emergency">
+        ${escapeHtml(t('cat_emergency'))} <span class="cat-count-badge">${emgCount}</span>
       </button>
     ` : ''}
-    ${topQuickCats.map(cat => `
-      <button type="button" class="cat-pill ${currentCategory === cat.id ? 'active' : ''}" data-cat-pick="${escapeHtml(cat.id)}">
-        ${escapeHtml(cat.icon || '🛠️')} ${escapeHtml(catLabel(cat.name))} <span class="cat-count-badge">${counts[cat.id] || 0}</span>
-      </button>
-    `).join("")}
+    ${activeSelectionChip}
   `;
 
   categoriesBar.querySelectorAll('[data-cat-pick]').forEach(btn => {
@@ -1058,11 +1387,10 @@ function renderCategoriesUI() {
   }
 }
 
-const CACHE_KEY = 'azwetna_dir_cache_v5';
+const CACHE_KEY = 'azwetna_dir_cache_v55';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 async function initDirectoryData() {
-  // محاولة العرض الفوري من كاش الجلسة (5 دقايق) لتوفير قراءات Firestore وسرعة فورية
   let hydratedFromCache = false;
   try {
     const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
@@ -1089,13 +1417,23 @@ async function initDirectoryData() {
     catSnap.forEach(d => allCategories.push({ docId: d.id, ...d.data() }));
 
     allWorkers = [];
-    workerSnap.forEach(d => allWorkers.push({ id: d.id, ...d.data() }));
+    workerSnap.forEach(d => {
+      const data = d.data();
+      const hasLegacyCard = Boolean(data.cardImage || data.photoUrl);
+      if (data.cardImage) cardImageCache.set(d.id, data.cardImage);
+      allWorkers.push({
+        id: d.id,
+        ...data,
+        hasCard: Boolean(data.hasCard || hasLegacyCard)
+      });
+    });
 
     try {
+      const lightWorkers = allWorkers.map(({ cardImage, ...rest }) => rest);
       sessionStorage.setItem(CACHE_KEY, JSON.stringify({
         ts: Date.now(),
         categories: allCategories,
-        workers: allWorkers
+        workers: lightWorkers
       }));
     } catch (_) {}
 
@@ -1164,17 +1502,16 @@ function renderWorkers(workers) {
 
   const enriched = workers.map(w => {
     const prox = evaluateProximity(savedAddress, w.area);
-    return { ...w, _proxRank: prox.rank, _proxBadge: prox.badgeHTML };
+    return { ...w, _proxRank: prox.rank, _proxBadge: prox.badgeHTML, _wScore: getWeightedScore(w) };
   });
 
-  // ترتيب ذكي: لو عنده منطقة -> الأقرب أولاً ثم التقييم، ولو معندوش -> الأعلى تقييماً والأكثر تفاعلاً
   enriched.sort((a, b) => {
     if (savedAddress && a._proxRank !== b._proxRank) return a._proxRank - b._proxRank;
-    const rDiff = (Number(b.rating) || 5) - (Number(a.rating) || 5);
-    if (rDiff !== 0) return rDiff;
-    const cDiff = (b.ratingsCount || 0) - (a.ratingsCount || 0);
+    const scoreDiff = b._wScore - a._wScore;
+    if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
+    const cDiff = (Number(b.ratingsCount) || 0) - (Number(a.ratingsCount) || 0);
     if (cDiff !== 0) return cDiff;
-    return ((b.callClicks || 0) + (b.waClicks || 0)) - ((a.callClicks || 0) + (a.waClicks || 0));
+    return ((Number(b.callClicks) || 0) + (Number(b.waClicks) || 0)) - ((Number(a.callClicks) || 0) + (Number(a.waClicks) || 0));
   });
 
   const visibleSlice = enriched.slice(0, visibleCount);
@@ -1199,7 +1536,7 @@ function renderWorkers(workers) {
     const cleanPhone1 = (worker.phone || '').replace(/[^0-9]/g, '');
     const cleanPhone2 = (worker.phone2 || '').replace(/[^0-9]/g, '');
     const p1Call = worker.phone1Call !== undefined ? worker.phone1Call : Boolean(cleanPhone1);
-    const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(cleanPhone1);
+    const p1Wa = worker.phone1Wa !== undefined ? worker.phone1Wa : Boolean(cleanPhone1 && cleanPhone1.length === 11);
     const p2Call = worker.phone2Call !== undefined ? worker.phone2Call : Boolean(cleanPhone2);
     const p2Wa = worker.phone2Wa !== undefined ? worker.phone2Wa : false;
 
@@ -1207,14 +1544,18 @@ function renderWorkers(workers) {
     const hasAnyWa = (cleanPhone1 && p1Wa) || (cleanPhone2 && p2Wa);
 
     const iconEmoji = getProfessionIcon(worker);
-    const ratingVal = Number(worker.rating || 5.0).toFixed(1);
+    const ratingCount = Number(worker.ratingsCount) || 0;
+    const ratingVal = Number(worker.rating || 0).toFixed(1);
+    const ratingBadgeHtml = ratingCount > 0
+      ? `<span class="wc-star-pill" data-act="rate"><i class="fa-solid fa-star" style="color:#f59e0b; font-size:0.64rem;"></i> ${ratingVal}</span>`
+      : `<span class="wc-new-pill" data-act="rate">${escapeHtml(t('badge_new'))}</span>`;
+
     const isFav = favs.includes(worker.id);
     const rawArea = (worker.area || '').trim();
     const displayArea = (!rawArea || rawArea === 'لا يوجد' || rawArea === 'لايوجد') ? t('default_area') : areaLabel(rawArea);
     const cleanBio = (worker.bio || '').replace(urlRegex, '').replace(/\(\s*\)/g, '').replace(/[\s()]+$/g, '').trim();
     const displayBio = cleanBio ? commonLabel(cleanBio) : t('default_bio');
 
-    // أقصى عدد شارات في سطر المنطقة = 2 بس عشان الكارت يفضل رايق ومقاسه ثابت
     const badges = [];
     if (worker._proxBadge) badges.push(worker._proxBadge);
     if (worker.isEmergency && badges.length < 2) badges.push(`<span class="wc-badge badge-emg">${escapeHtml(t('badge_emergency'))}</span>`);
@@ -1229,9 +1570,7 @@ function renderWorkers(workers) {
               <h3 class="wc-name" dir="auto" title="${escapeHtml(nameLabel(worker.name))}">${escapeHtml(nameLabel(worker.name))}</h3>
               <div class="wc-sub-meta">
                 <span class="wc-job-text">${escapeHtml(catLabel(worker.job || ''))}</span>
-                <span class="wc-star-pill" data-act="rate">
-                  <i class="fa-solid fa-star" style="color:#f59e0b; font-size:0.64rem;"></i> ${ratingVal}
-                </span>
+                ${ratingBadgeHtml}
               </div>
             </div>
           </div>
@@ -1272,7 +1611,6 @@ function renderWorkers(workers) {
   }).join("");
 }
 
-// Event Delegation آمن تماماً ضد XSS على كل الكروت
 workersList?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
@@ -1292,13 +1630,13 @@ workersList?.addEventListener('click', (e) => {
 });
 
 // =========================================================================
-// 8. الفلترة والبحث (البحث يعمل داخل القسم المختار + فلتر المنطقة السريع)
+// 8. الفلترة والبحث
 // =========================================================================
 function filterWorkers(resetPage = true) {
   if (resetPage) visibleCount = PAGE_SIZE;
 
   const rawSearch = searchInput ? searchInput.value.trim() : "";
-  if (clearSearchBtn) clearSearchBtn.style.display = rawSearch ? "inline-flex" : "none";
+  if (rawSearch) expandSearchBar();
   const normSearch = normalizeArabic(rawSearch);
   const favs = getFavorites();
 
@@ -1325,17 +1663,13 @@ function filterWorkers(resetPage = true) {
 }
 
 searchInput?.addEventListener("input", () => filterWorkers(true));
-clearSearchBtn?.addEventListener("click", () => {
-  if (searchInput) searchInput.value = "";
-  filterWorkers(true);
-});
 areaQuickFilter?.addEventListener("change", () => {
   currentAreaFilter = areaQuickFilter.value || "all";
   filterWorkers(true);
 });
 
 // =========================================================================
-// 9. التقييمات والآراء والمقترحات (محمية ضد XSS ومنع التكرار)
+// 9. التقييمات والآراء والمقترحات (محمية من التكرار على مستوى Firestore)
 // =========================================================================
 document.querySelectorAll(".quick-tag-chip").forEach(chip => {
   chip.addEventListener("click", () => {
@@ -1351,15 +1685,17 @@ document.querySelectorAll(".quick-tag-chip").forEach(chip => {
   });
 });
 
-window.openRatingModal = function(workerId, workerName) {
+window.openRatingModal = function(workerId, workerName, fromModalId = null) {
   if (!currentUser) {
     pendingAction = { type: 'rate', workerId, workerName };
-    window.openAzModal("loginModal");
+    if (fromModalId) window.switchAzModal(fromModalId, "loginModal");
+    else window.openAzModal("loginModal");
     return;
   }
   const ratedList = JSON.parse(localStorage.getItem("ezwetna_rated_workers") || "[]");
   if (ratedList.includes(workerId)) {
-    showToast("⭐ إنت قيّمت الكارت ده قبل كده، شكراً لمشاركتك!", 3000);
+    if (fromModalId) window.closeAzModal(fromModalId, false);
+    showToast(t('toast_already_rated'), 3000);
     return;
   }
   document.getElementById("rateWorkerId").value = workerId;
@@ -1368,7 +1704,8 @@ window.openRatingModal = function(workerId, workerName) {
   const commentBox = document.getElementById("rComment");
   if (commentBox) commentBox.value = "";
   autoFillSavedPhone();
-  window.openAzModal("ratingModal");
+  if (fromModalId) window.switchAzModal(fromModalId, "ratingModal");
+  else window.openAzModal("ratingModal");
 };
 
 const modeRatingBtn = document.getElementById("modePlatformRatingBtn");
@@ -1401,23 +1738,67 @@ if (modeRatingBtn && modeSugBtn) {
   });
 }
 
-function triggerSuggestionModal() {
+function triggerSuggestionModal(fromModalId = null) {
   if (!currentUser) {
     pendingAction = { type: 'suggestion' };
-    window.openAzModal("loginModal");
+    if (fromModalId) window.switchAzModal(fromModalId, "loginModal");
+    else window.openAzModal("loginModal");
   } else {
     autoFillSavedPhone();
-    window.openAzModal("sugModal");
+    if (fromModalId) window.switchAzModal(fromModalId, "sugModal");
+    else window.openAzModal("sugModal");
   }
 }
 
-document.getElementById("openSugModalBtn")?.addEventListener("click", triggerSuggestionModal);
+async function openPlatformReviewsModal(fromModalId = null) {
+  document.getElementById("viewReviewsTitle").innerHTML = `<i class="fa-solid fa-star" style="color:#f59e0b;"></i> ${escapeHtml(t('nav_reviews'))}`;
+  const container = document.getElementById("reviewsContainer");
+  container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px;">${escapeHtml(t('loading'))}</div>`;
+  if (fromModalId) window.switchAzModal(fromModalId, "viewReviewsModal");
+  else window.openAzModal("viewReviewsModal");
+
+  try {
+    const q = query(collection(db, "suggestions"), where("status", "==", "approved"));
+    const snap = await getDocs(q);
+    const ratingsOnly = [];
+    snap.forEach(d => {
+      const item = d.data();
+      if (item.type !== "suggestion" && item.type !== "report") ratingsOnly.push(item);
+    });
+
+    if (ratingsOnly.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:20px;">
+          <p style="color:#64748b; font-size:0.88rem; margin-bottom:12px;">${escapeHtml(t('err_no_reviews_plat'))}</p>
+          <button type="button" id="firstPlatRateBtn" style="background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:0.82rem;">${escapeHtml(t('btn_rate_plat_now'))}</button>
+        </div>
+      `;
+      document.getElementById('firstPlatRateBtn')?.addEventListener('click', () => {
+        triggerSuggestionModal('viewReviewsModal');
+      });
+      return;
+    }
+
+    container.innerHTML = ratingsOnly.map(s => `
+      <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="color:var(--primary); font-size:0.88rem;">${escapeHtml(s.userName || t('neighbor_fallback'))}</strong>
+          <span style="color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:12px; font-size:0.74rem; font-weight:700;">⭐ ${Number(s.rating || 5)}</span>
+        </div>
+        <p dir="auto" style="margin:0; font-size:0.84rem; color:#475569; line-height:1.5;">${escapeHtml(s.message)}</p>
+      </div>
+    `).join("");
+  } catch (_) {
+    container.innerHTML = `<p style="text-align:center; color:#ef4444; font-size:0.88rem;">${escapeHtml(t('err_generic'))}</p>`;
+  }
+}
+
 document.getElementById("closeSugModalBtn")?.addEventListener("click", () => {
   window.closeAzModal("sugModal", false);
 });
 
 window.addEventListener("load", () => {
-  if (window.location.hash === "#feedback") setTimeout(triggerSuggestionModal, 450);
+  if (window.location.hash === "#feedback") setTimeout(() => triggerSuggestionModal(), 450);
 });
 
 document.getElementById("popupSugForm")?.addEventListener("submit", async (e) => {
@@ -1425,10 +1806,15 @@ document.getElementById("popupSugForm")?.addEventListener("submit", async (e) =>
   if (!currentUser) return;
   const entryType = feedbackTypeInput ? feedbackTypeInput.value : "rating";
   const text = document.getElementById("popupSugText").value.trim();
+  if (text.length < 2) {
+  alert(window.getAzLang && window.getAzLang() === 'en' ? "Please write at least 2 characters." : "برجاء كتابة رسالة من حرفين على الأقل.");
+  return;
+}
+
   const rating = entryType === "rating" && document.getElementById("sugStars") ? Number(document.getElementById("sugStars").value) : null;
   const phone = document.getElementById("popupSugPhone") ? document.getElementById("popupSugPhone").value.trim() : "";
   const btn = document.getElementById("popupSugBtn");
-  btn.disabled = true; btn.textContent = "جارٍ الإرسال...";
+  btn.disabled = true; btn.textContent = t('sending');
 
   try {
     await addDoc(collection(db, "suggestions"), {
@@ -1444,62 +1830,19 @@ document.getElementById("popupSugForm")?.addEventListener("submit", async (e) =>
     const phoneMsg = phone ? `\n📞 الواتساب: ${phone}` : "";
     if (entryType === "rating") {
       await sendTelegramAlert(`⭐ تقييم جديد للمنصة من (${currentUser.displayName}):\n🌟 النجوم: ${rating}\n💬 الرأي: ${text}${phoneMsg}`);
-      showToast("✅ تسلم! تقييمك للمنصة وصل بنجاح.");
+      showToast(t('toast_plat_rate_sent'));
     } else {
       await sendTelegramAlert(`📩 شكوى / مقترح جديد من (${currentUser.displayName}):\n💬 الرسالة: ${text}${phoneMsg}`);
-      showToast("✅ تسلم! رسالتك وصلت لإدارة عزوتنا وهنهتم بيها فوراً.");
+      showToast(t('toast_sug_sent'));
     }
     document.getElementById("popupSugText").value = "";
     window.closeAzModal("sugModal", false);
     if (window.location.hash === "#feedback") history.replaceState(null, null, ' ');
   } catch (_) {
-    alert("حدث خطأ أثناء الإرسال.");
+    alert(t('err_generic'));
   } finally {
     btn.disabled = false;
-    btn.textContent = entryType === "rating" ? "إرسال تقييم المنصة" : "إرسال الشكوى / المقترح";
-  }
-});
-
-document.getElementById("openPlatformReviewsBtn")?.addEventListener("click", async () => {
-  document.getElementById("viewReviewsTitle").innerHTML = `<i class="fa-solid fa-star" style="color:#f59e0b;"></i> ${escapeHtml(t('nav_reviews'))}`;
-  const container = document.getElementById("reviewsContainer");
-  container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px;">${escapeHtml(t('loading'))}</div>`;
-  window.openAzModal("viewReviewsModal");
-
-  try {
-    const q = query(collection(db, "suggestions"), where("status", "==", "approved"));
-    const snap = await getDocs(q);
-    const ratingsOnly = [];
-    snap.forEach(d => {
-      const item = d.data();
-      if (item.type !== "suggestion" && item.type !== "report") ratingsOnly.push(item);
-    });
-
-    if (ratingsOnly.length === 0) {
-      container.innerHTML = `
-        <div style="text-align:center; padding:20px;">
-          <p style="color:#64748b; font-size:0.88rem; margin-bottom:12px;">كن أول من يشارك رأيه وتقييمه لمنصة عزوتنا!</p>
-          <button type="button" id="firstPlatRateBtn" style="background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:0.82rem;">⭐ قيّم المنصة الآن</button>
-        </div>
-      `;
-      document.getElementById('firstPlatRateBtn')?.addEventListener('click', () => {
-        window.closeAzModal('viewReviewsModal', false);
-        triggerSuggestionModal();
-      });
-      return;
-    }
-
-    container.innerHTML = ratingsOnly.map(s => `
-      <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="color:var(--primary); font-size:0.88rem;">${escapeHtml(s.userName || 'أحد جيران الحي')}</strong>
-          <span style="color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:12px; font-size:0.74rem; font-weight:700;">⭐ ${Number(s.rating || 5)}</span>
-        </div>
-        <p style="margin:0; font-size:0.84rem; color:#475569; line-height:1.5;">${escapeHtml(s.message)}</p>
-      </div>
-    `).join("");
-  } catch (_) {
-    container.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:0.88rem;">تعذر تحميل التقييمات حالياً.</p>';
+    btn.textContent = entryType === "rating" ? t('sug_btn_rate') : t('sug_btn_msg');
   }
 });
 
@@ -1509,16 +1852,22 @@ document.getElementById("submitRatingForm")?.addEventListener("submit", async (e
   const workerId = document.getElementById("rateWorkerId").value;
   const rating = Number(document.getElementById("rStars").value);
   const comment = document.getElementById("rComment").value.trim();
+  if (comment.length < 2) {
+  alert(window.getAzLang && window.getAzLang() === 'en' ? "Please write at least 2 characters." : "برجاء كتابة تعليق من حرفين على الأقل.");
+  return;
+}
+
   const phone = document.getElementById("rPhone") ? document.getElementById("rPhone").value.trim() : "";
 
   const workerObj = allWorkers.find(x => x.id === workerId);
   const workerName = workerObj ? workerObj.name : "مقدم خدمة";
 
   const btn = document.getElementById("submitRateBtn");
-  btn.disabled = true; btn.textContent = "جارٍ الإرسال...";
+  btn.disabled = true; btn.textContent = t('sending');
 
   try {
-    await addDoc(collection(db, "reviews"), {
+    const reviewDocId = `${workerId}_${currentUser.uid}`;
+    await setDoc(doc(db, "reviews", reviewDocId), {
       workerId,
       workerName,
       userId: currentUser.uid,
@@ -1540,22 +1889,33 @@ document.getElementById("submitRatingForm")?.addEventListener("submit", async (e
 
     const phoneMsg = phone ? `\n📞 الواتساب: ${phone}` : "";
     await sendTelegramAlert(`⭐ تقييم من الجار (${currentUser.displayName})${phoneMsg}\n🛠️ لـ: ${workerName}\n🌟 النجوم: ${rating}\n💬 الرأي: ${comment}`);
-    showToast("✅ شكراً لأمانتك! تقييمك وصل وهيفيد كل جيرانك.");
+    showToast(t('toast_review_sent'));
     document.getElementById("submitRatingForm").reset();
     window.closeAzModal("ratingModal", false);
-  } catch (_) {
-    alert("حدث خطأ أثناء إرسال التقييم.");
+  } catch (err) {
+    if (err && err.code === 'permission-denied') {
+      const ratedList = JSON.parse(localStorage.getItem("ezwetna_rated_workers") || "[]");
+      if (!ratedList.includes(workerId)) {
+        ratedList.push(workerId);
+        localStorage.setItem("ezwetna_rated_workers", JSON.stringify(ratedList));
+      }
+      window.closeAzModal("ratingModal", false);
+      showToast(t('toast_already_rated'), 3200);
+    } else {
+      alert(t('err_generic'));
+    }
   } finally {
     btn.disabled = false;
-    btn.textContent = "إرسال التقييم للمراجعة";
+    btn.textContent = t('rate_submit_btn');
   }
 });
 
-window.viewWorkerReviews = async function(workerId, workerName) {
+window.viewWorkerReviews = async function(workerId, workerName, fromModalId = null) {
   document.getElementById("viewReviewsTitle").innerHTML = `<i class="fa-solid fa-star" style="color:#f59e0b;"></i> ${escapeHtml(t('det_reviews'))}: ${escapeHtml(nameLabel(workerName || ''))}`;
   const container = document.getElementById("reviewsContainer");
   container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px;">${escapeHtml(t('loading'))}</div>`;
-  window.openAzModal("viewReviewsModal");
+  if (fromModalId) window.switchAzModal(fromModalId, "viewReviewsModal");
+  else window.openAzModal("viewReviewsModal");
 
   try {
     const q = query(collection(db, "reviews"), where("workerId", "==", workerId), where("status", "==", "approved"));
@@ -1564,13 +1924,12 @@ window.viewWorkerReviews = async function(workerId, workerName) {
     if (snap.empty) {
       container.innerHTML = `
         <div style="text-align:center; padding:20px;">
-          <p style="color:#64748b; font-size:0.88rem; margin-bottom:12px;">لسه مفيش تقييمات لـ (${escapeHtml(workerName || '')}).. جربت شغله؟ خليك أول جار يقيّمه!</p>
-          <button type="button" id="firstWorkerRateBtn" style="background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:0.82rem;">⭐ اكتب أول تقييم</button>
+          <p style="color:#64748b; font-size:0.88rem; margin-bottom:12px;">${escapeHtml(t('err_no_reviews_worker_pre'))}${escapeHtml(nameLabel(workerName || ''))}${escapeHtml(t('err_no_reviews_worker_post'))}</p>
+          <button type="button" id="firstWorkerRateBtn" style="background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:20px; font-weight:bold; cursor:pointer; font-size:0.82rem;">${escapeHtml(t('btn_write_first_rev'))}</button>
         </div>
       `;
       document.getElementById('firstWorkerRateBtn')?.addEventListener('click', () => {
-        window.closeAzModal('viewReviewsModal', false);
-        window.openRatingModal(workerId, workerName);
+        window.openRatingModal(workerId, workerName, 'viewReviewsModal');
       });
       return;
     }
@@ -1580,19 +1939,19 @@ window.viewWorkerReviews = async function(workerId, workerName) {
     container.innerHTML = items.map(r => `
       <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="color:var(--primary); font-size:0.88rem;">${escapeHtml(r.userName || 'جار')}</strong>
+          <strong style="color:var(--primary); font-size:0.88rem;">${escapeHtml(r.userName || t('neighbor_fallback'))}</strong>
           <span style="color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:12px; font-size:0.74rem; font-weight:700;">⭐ ${Number(r.rating || 5)}</span>
         </div>
-        <p style="margin:0; font-size:0.84rem; color:#475569; line-height:1.5;">${escapeHtml(r.comment)}</p>
+        <p dir="auto" style="margin:0; font-size:0.84rem; color:#475569; line-height:1.5;">${escapeHtml(r.comment)}</p>
       </div>
     `).join("");
   } catch (_) {
-    container.innerHTML = '<p style="text-align:center; color:#ef4444; font-size:0.88rem;">حدث خطأ في تحميل التقييمات.</p>';
+    container.innerHTML = `<p style="text-align:center; color:#ef4444; font-size:0.88rem;">${escapeHtml(t('err_generic'))}</p>`;
   }
 };
 
 // =========================================================================
-// 10. تثبيت PWA + شريط التنقل + حسابي + اللغة
+// 10. تثبيت PWA + البرجر منيو + شريط التنقل + حسابي + اللغة
 // =========================================================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -1602,28 +1961,35 @@ if ('serviceWorker' in navigator) {
 
 let deferredPrompt;
 const installAppBtn = document.getElementById('installAppBtn');
+const menuInstallBtn = document.getElementById('menuInstallBtn');
 const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 const isInStandaloneMode = ('standalone' in window.navigator && window.navigator.standalone) || window.matchMedia('(display-mode: standalone)').matches;
 
-if (isIos && !isInStandaloneMode && installAppBtn) installAppBtn.style.display = 'inline-flex';
+function setInstallButtonsVisible(visible) {
+  if (installAppBtn) installAppBtn.style.display = visible ? 'inline-flex' : 'none';
+  if (menuInstallBtn) menuInstallBtn.style.display = visible ? 'flex' : 'none';
+}
+
+if (isIos && !isInStandaloneMode) setInstallButtonsVisible(true);
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  if (installAppBtn) installAppBtn.style.display = 'inline-flex';
+  setInstallButtonsVisible(true);
 });
 
-installAppBtn?.addEventListener('click', async () => {
+async function triggerInstallApp() {
   if (deferredPrompt) {
     deferredPrompt.prompt();
     deferredPrompt = null;
-    installAppBtn.style.display = 'none';
+    setInstallButtonsVisible(false);
   } else if (isIos) {
-    alert("📲 لتثبيت تطبيق (عَزْوَتْنَا) على الآيفون:\n\n1. افتح الرابط في Safari.\n2. اضغط على أيقونة المشاركة (⬆️) أسفل الشاشة.\n3. اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).");
+    alert(t('ios_install_guide'));
   }
-});
+}
 
-// إخفاء شريط التنويه لو الجار قفله
+installAppBtn?.addEventListener('click', triggerInstallApp);
+
 const subtleTrustBar = document.getElementById('subtleTrustBar');
 if (subtleTrustBar && localStorage.getItem('az_dismissed_trust_v5') === '1') {
   subtleTrustBar.style.display = 'none';
@@ -1633,25 +1999,28 @@ document.getElementById('dismissTrustBarBtn')?.addEventListener('click', () => {
   try { localStorage.setItem('az_dismissed_trust_v5', '1'); } catch (_) {}
 });
 
-// تبديل اللغة (عربي / إنجليزي)
 if (window.applyAzLanguage) window.applyAzLanguage(window.getAzLang());
-document.getElementById('langToggleBtn')?.addEventListener('click', () => {
-  if (window.applyAzLanguage) {
-    window.applyAzLanguage(window.getAzLang() === 'ar' ? 'en' : 'ar');
-  }
-});
 window.addEventListener('azwetna-lang-change', () => {
+  syncSearchPlaceholder();
   renderCategoriesUI();
+  renderPromoBanners();
   filterWorkers(false);
   checkSmartReviewBanner();
-  if (openDetailWorkerId) window.openWorkerDetailsModal(openDetailWorkerId);
+  if (openDetailWorkerId) window.openWorkerDetailsModal(openDetailWorkerId, true);
 });
 
 document.addEventListener("DOMContentLoaded", () => {
   const navFavsBtn = document.getElementById("navFavsBtn");
-  const navShareBtn = document.getElementById("navShareBtn");
   const navJoinBtn = document.getElementById("navJoinBtn");
   const navProfileBtn = document.getElementById("navProfileBtn");
+  const navMenuBtn = document.getElementById("navMenuBtn");
+
+  const moreMenuModal = document.getElementById("moreMenuModal");
+  const closeMoreMenuBtn = document.getElementById("closeMoreMenuBtn");
+  const menuLangBtn = document.getElementById("menuLangBtn");
+  const menuReviewsBtn = document.getElementById("menuReviewsBtn");
+  const menuFeedbackBtn = document.getElementById("menuFeedbackBtn");
+  const menuShareBtn = document.getElementById("menuShareBtn");
 
   const profileModal = document.getElementById("profileModalOverlay");
   const closeProfileModal = document.getElementById("closeProfileModal");
@@ -1667,6 +2036,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const editSavedProfileBtn = document.getElementById("editSavedProfileBtn");
   const clearSavedProfileBtn = document.getElementById("clearSavedProfileBtn");
 
+  // البرجر منيو (المزيد)
+  navMenuBtn?.addEventListener("click", () => window.openAzModal("moreMenuModal"));
+  closeMoreMenuBtn?.addEventListener("click", () => window.closeAzModal("moreMenuModal", false));
+  moreMenuModal?.addEventListener("click", (e) => {
+    if (e.target === moreMenuModal) window.closeAzModal("moreMenuModal", false);
+  });
+
+  menuLangBtn?.addEventListener("click", () => {
+    if (window.applyAzLanguage) {
+      window.applyAzLanguage(window.getAzLang() === 'ar' ? 'en' : 'ar');
+    }
+  });
+  menuReviewsBtn?.addEventListener("click", () => openPlatformReviewsModal("moreMenuModal"));
+  menuFeedbackBtn?.addEventListener("click", () => triggerSuggestionModal("moreMenuModal"));
+  menuShareBtn?.addEventListener("click", () => {
+    window.closeAzModal("moreMenuModal", false);
+    triggerShareApp();
+  });
+  menuInstallBtn?.addEventListener("click", () => {
+    window.closeAzModal("moreMenuModal", false);
+    triggerInstallApp();
+  });
+
+  // روابط الفوتر
+  document.getElementById("footerCatsBtn")?.addEventListener("click", () => window.openAzModal("allCategoriesModal"));
+  document.getElementById("footerReviewsBtn")?.addEventListener("click", () => openPlatformReviewsModal());
+  document.getElementById("footerFeedbackBtn")?.addEventListener("click", () => triggerSuggestionModal());
+
   function renderProfileModalState(forceEdit = false) {
     const savedAddr = (localStorage.getItem("ezwetna_user_address") || "").trim();
     const savedPh = (localStorage.getItem("ezwetna_user_phone") || "").trim();
@@ -1674,8 +2071,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!forceEdit && (savedAddr || savedPh)) {
       if (profileSavedView) profileSavedView.style.display = "block";
       if (profileFormView) profileFormView.style.display = "none";
-      if (displaySavedAddress) displaySavedAddress.textContent = savedAddr || "غير محدد";
-      if (displaySavedPhone) displaySavedPhone.textContent = savedPh || "غير مسجل";
+      if (displaySavedAddress) displaySavedAddress.textContent = savedAddr || t('not_set');
+      if (displaySavedPhone) displaySavedPhone.textContent = savedPh || t('not_recorded');
     } else {
       if (profileSavedView) profileSavedView.style.display = "none";
       if (profileFormView) profileFormView.style.display = "block";
@@ -1692,7 +2089,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   editSavedProfileBtn?.addEventListener("click", () => renderProfileModalState(true));
   clearSavedProfileBtn?.addEventListener("click", () => {
-    if (confirm("هل تريد مسح بيانات العنوان والهاتف المسجلة من هذا الجهاز؟")) {
+    if (confirm(t('confirm_clear_profile'))) {
       localStorage.removeItem("ezwetna_user_address");
       localStorage.removeItem("ezwetna_user_phone");
       updateAddressPromptUI();
@@ -1713,21 +2110,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  navShareBtn?.addEventListener("click", async () => {
-    const officialUrl = "https://azwetna.web.app/";
-    const shareText = "دليل «عَزْوَتْنَا» لخدمات وأهالي التجمع الخامس والتجمع الثالث والقطامية — تواصل مع أفضل مقدمي الخدمات الموثوقين مباشرة بدون وسيط:";
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "منصة عَزْوَتْنَا | دليل خدمات التجمعات والقطامية", text: shareText, url: officialUrl });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    const ok = await copyToClipboard(`${shareText}\n${officialUrl}`);
-    showToast(ok ? "✅ تم نسخ رابط التطبيق لمشاركته مع جيرانك!" : officialUrl, 3000);
-  });
-
   navJoinBtn?.addEventListener("click", () => { window.location.href = "register.html"; });
   navProfileBtn?.addEventListener("click", () => openAddressModal(false));
   closeProfileModal?.addEventListener("click", () => window.closeAzModal("profileModalOverlay", false));
@@ -1745,7 +2127,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (cleanPh.startsWith("20") && cleanPh.length === 12) cleanPh = cleanPh.slice(1);
 
       if (cleanPh && (cleanPh.length !== 11 || !cleanPh.startsWith("01"))) {
-        alert(`⚠️ رقم الواتساب غير صحيح! مكتوب (${cleanPh.length}) أرقام — لازم يكون 11 رقم ويبدأ بـ 01.`);
+        alert(`${t('alert_bad_phone_pre')}${cleanPh.length}${t('alert_bad_phone_post')}`);
         userPhoneInput.focus();
         return;
       }
@@ -1757,26 +2139,28 @@ document.addEventListener("DOMContentLoaded", () => {
     updateAddressPromptUI();
     renderProfileModalState(false);
     filterWorkers(true);
-    showToast("📍 تم حفظ منطقتك وترتيب الأقرب لبيتك الأول!", 2800);
+    showToast(t('toast_area_saved'), 2800);
   });
 
   logoutBtn?.addEventListener("click", async () => {
     if (!currentUser) return;
     try {
       await signOut(auth);
-      showToast("تم تسجيل الخروج بنجاح.");
+      showToast(t('toast_logout_ok'));
       window.closeAzModal("profileModalOverlay", false);
     } catch (_) {
-      alert("حدث خطأ أثناء تسجيل الخروج.");
+      alert(t('err_generic'));
     }
   });
+
+  bindPromoSliderControls();
 });
 
 updateAddressPromptUI();
 trackVisitOncePerSession();
+loadPromoBanners();
 initDirectoryData();
 
-// إغلاق النوافذ بالضغط على الخلفية
 ['reportModal', 'allCategoriesModal', 'contactChooserModal', 'cardViewerModal', 'loginModal', 'sugModal', 'ratingModal', 'viewReviewsModal'].forEach((mId) => {
   const el = document.getElementById(mId);
   if (el) {

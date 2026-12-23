@@ -1,49 +1,110 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email == "ghamdy82@gmail.com"
         && request.auth.token.email_verified == true;
     }
+
+    function isIncByOne(field) {
+      return (field in resource.data && resource.data[field] is number && request.resource.data[field] == resource.data[field] + 1)
+        || (!(field in resource.data) && request.resource.data[field] == 1);
+    }
+
     match /categories/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    match /banners/{bannerId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
     match /workers/{workerId} {
       allow read: if resource.data.status == "approved" || isAdmin();
       allow create: if isAdmin() || (
         request.resource.data.status == "pending"
         && request.resource.data.warningsCount == 0
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 5
+        && request.resource.data.phone.size() <= 15
+        && (!('cardImage' in request.resource.data) || request.resource.data.cardImage == "")
       );
       allow update: if isAdmin() || (
         resource.data.status == "approved"
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['callClicks', 'waClicks'])
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['callClicks']) && isIncByOne('callClicks'))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['waClicks']) && isIncByOne('waClicks'))
+        )
       );
       allow delete: if isAdmin();
     }
+
+    match /workerCards/{workerId} {
+      allow read: if resource.data.status == "approved" || isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.status == "pending"
+        && request.resource.data.cardImage is string
+        && request.resource.data.cardImage.size() > 0
+        && request.resource.data.cardImage.size() < 450000
+      );
+      allow update, delete: if isAdmin();
+    }
+
     match /reviews/{reviewId} {
       allow read: if resource.data.status == "approved" || isAdmin();
       allow create: if request.auth != null
+        && reviewId == request.resource.data.workerId + "_" + request.auth.uid
+        && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == "pending"
+        && request.resource.data.rating is number
         && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5;
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() >= 2
+        && request.resource.data.comment.size() <= 600;
       allow update, delete: if isAdmin();
     }
+
     match /suggestions/{sugId} {
       allow read: if (resource.data.status == "approved" && resource.data.type != "suggestion" && resource.data.type != "report") || isAdmin();
       allow create: if request.resource.data.status == "pending"
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 2
+        && request.resource.data.message.size() <= 1000
         && (request.auth != null || request.resource.data.type == "report");
       allow update, delete: if isAdmin();
     }
+
     match /analytics/{docId} {
       allow read: if isAdmin();
-      allow create, update: if docId == "summary";
+      allow create: if isAdmin() || docId == "summary";
+      allow update: if isAdmin() || (
+        docId == "summary"
+        && request.resource.data.keys().hasAll(resource.data.keys())
+        && request.resource.data.diff(resource.data).affectedKeys().size() <= 5
+        && (!('totalVisits' in request.resource.data.diff(resource.data).affectedKeys()) || isIncByOne('totalVisits'))
+      );
       allow delete: if isAdmin();
     }
+
     match /missedSearches/{searchId} {
       allow read: if isAdmin();
-      allow create, update: if true;
+      allow create: if request.resource.data.count == 1
+        && request.resource.data.term is string
+        && request.resource.data.term.size() >= 2
+        && request.resource.data.term.size() <= 70;
+      allow update: if isAdmin() || (
+        isIncByOne('count')
+        && request.resource.data.term is string
+        && request.resource.data.term.size() <= 70
+      );
       allow delete: if isAdmin();
     }
   }

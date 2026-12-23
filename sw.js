@@ -1,11 +1,11 @@
-const CACHE_NAME = 'ezwetna-v53';
+const CACHE_NAME = 'ezwetna-v55';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/register.html',
-  '/style.css?v=5.3',
-  '/i18n.js?v=5.3',
-  '/app.js?v=5.3',
+  '/style.css?v=5.5',
+  '/i18n.js?v=5.5',
+  '/app.js?v=5.5',
   '/manifest.json',
   '/icons/logo.png.png'
 ];
@@ -49,6 +49,16 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        if (req.mode === 'navigate') {
+          if (url.pathname.includes('register.html')) {
+            return caches.match('/register.html');
+          }
+          return caches.match('/index.html');
+        }
+        return Response.error();
+      })
   );
 });
