@@ -34,6 +34,8 @@
     }
     .tab-btn:hover { background: #f1f5f9; color: var(--primary); }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(15, 76, 92, 0.2); }
+    .tab-btn.webify-tab { border-color: #0d9488; color: #0f766e; }
+    .tab-btn.webify-tab.active { background: #0f766e; color: #fff; border-color: #0f766e; }
     .tab-btn .badge-counter {
       background: rgba(0,0,0,0.07); padding: 1px 6px; border-radius: 10px; font-size: 0.7rem;
     }
@@ -166,6 +168,9 @@
       </button>
       <button class="tab-btn" id="btnTabBanners">
         <i class="fa-solid fa-bullhorn"></i> البانرات والإعلانات <span class="badge-counter" id="bannersCountBadge">0</span>
+      </button>
+      <button class="tab-btn webify-tab" id="btnTabWebifyReviews">
+        <i class="fa-solid fa-comments"></i> آراء Webify <span class="badge-counter" id="webifyReviewsCountBadge">0</span>
       </button>
     </div>
 
@@ -592,6 +597,79 @@
       </div>
     </div>
 
+
+    <!-- تبويب 10: آراء وتقييمات عملاء Webify Solutions -->
+    <div id="webifyReviewsTab" class="tab-content">
+      <div class="card-box">
+        <h3 style="margin-top:0; color:#0f766e; font-size:1rem;">
+          <i class="fa-solid fa-clock"></i> تقييمات Webify بانتظار المراجعة
+        </h3>
+        <p style="font-size:0.78rem; color:#64748b; margin-bottom:10px;">
+          أي رأي يتبعت من موقع <strong>webify-eg.web.app</strong> بيوصل هنا تلقائياً — اضغطي <strong>اعتماد</strong> ليظهر فوراً في الموقع.
+        </p>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>المشروع / الخدمة</th>
+                <th>النجوم</th>
+                <th>الرأي</th>
+                <th style="text-align:center;">القرار</th>
+              </tr>
+            </thead>
+            <tbody id="pendingWebifyReviewsBody"></tbody>
+          </table>
+          <p id="noPendingWrMsg" style="text-align:center; color:#94a3b8; padding:18px; display:none;">لا توجد تقييمات معلقة لـ Webify حالياً.</p>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 style="margin-top:0; color:#0f766e; font-size:1rem;">
+          <i class="fa-solid fa-check-double"></i> الآراء المعتمدة المنشورة في Webify Solutions
+        </h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>المشروع / الخدمة</th>
+                <th>النجوم</th>
+                <th>الرأي</th>
+                <th style="text-align:center;">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="approvedWebifyReviewsBody"></tbody>
+          </table>
+          <p id="noApprovedWrMsg" style="text-align:center; color:#94a3b8; padding:18px; display:none;">لا توجد آراء معتمدة لـ Webify بعد.</p>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 style="margin-top:0; color:#0f766e; font-size:1rem;">
+          <i class="fa-solid fa-plus-circle"></i> إضافة رأي عميل يدوياً (مثلاً من رسالة واتساب)
+        </h3>
+        <p style="font-size:0.78rem; color:#64748b; margin-bottom:12px;">
+          💡 لو عميل شكرك على واتساب، تقدري تنقلي كلامه هنا ويتنشر فوراً في الموقع بضغطة واحدة (أو تبعتيله رابط <code dir="ltr">webify-eg.web.app/#feedback</code> يكتبه بنفسه).
+        </p>
+        <form id="addWebifyReviewForm">
+          <div class="form-grid">
+            <input type="text" id="wrClient" placeholder="اسم العميل (مثلاً: أ/ سلمى)" required>
+            <input type="text" id="wrService" placeholder="المشروع أو الخدمة (مثلاً: متجر لقمة وبسبوسة)">
+            <select id="wrRating">
+              <option value="5" selected>⭐⭐⭐⭐⭐ (5 نجوم)</option>
+              <option value="4">⭐⭐⭐⭐ (4 نجوم)</option>
+              <option value="3">⭐⭐⭐ (3 نجوم)</option>
+            </select>
+          </div>
+          <textarea id="wrMessage" rows="2" required maxlength="600" placeholder="اكتبي رأي العميل هنا..." style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:10px; font-size:0.85rem; font-family:inherit;"></textarea>
+          <button type="submit" id="submitWrBtn" style="background:#0f766e; color:#fff; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer;">
+            نشر الرأي في موقع Webify الآن
+          </button>
+        </form>
+      </div>
+    </div>
+
   </main>
 
   <!-- نافذة معاينة صورة الكارت في لوحة التحكم -->
@@ -1007,6 +1085,7 @@
     document.getElementById('btnTabSuggestions').addEventListener('click', function() { switchTab('suggestionsTab', this); loadFeedbackSeparated(); });
     document.getElementById('btnTabCategories').addEventListener('click', function() { switchTab('categoriesTab', this); loadCategories(); });
     document.getElementById('btnTabBanners').addEventListener('click', function() { switchTab('bannersTab', this); populateBannerTargets(); loadBanners(); });
+    document.getElementById('btnTabWebifyReviews').addEventListener('click', function() { switchTab('webifyReviewsTab', this); loadWebifyReviews(); });
     document.getElementById('refreshStatsBtn')?.addEventListener('click', loadAnalyticsStats);
 
     function compressCardImage(file, callback) {
@@ -1144,6 +1223,7 @@
       try { await loadFeedbackSeparated(); } catch(_) {}
       try { await loadAnalyticsStats(); } catch(_) {}
       try { populateBannerTargets(); await loadBanners(); } catch(_) {}
+      try { await loadWebifyReviews(); } catch(_) {}
       updateLegacyMigrationBanner();
     }
 
@@ -2253,6 +2333,116 @@ https://azwetna.web.app/#feedback
       if (!confirm('هل أنتِ متأكدة من حذف هذا البانر؟')) return;
       await deleteDoc(doc(db, "banners", id));
       await loadBanners();
+    };
+
+    // ================= إدارة آراء وتقييمات عملاء Webify Solutions =================
+    async function loadWebifyReviews() {
+      const pendBody = document.getElementById('pendingWebifyReviewsBody');
+      const appBody = document.getElementById('approvedWebifyReviewsBody');
+      const countBadge = document.getElementById('webifyReviewsCountBadge');
+      const noPend = document.getElementById('noPendingWrMsg');
+      const noApp = document.getElementById('noApprovedWrMsg');
+      if (!pendBody || !appBody) return;
+      pendBody.innerHTML = '';
+      appBody.innerHTML = '';
+
+      const snap = await getDocs(collection(db, "webifyReviews"));
+      const items = [];
+      snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      let pCount = 0;
+      let aCount = 0;
+
+      items.forEach(r => {
+        const displayName = r.name || r.client || 'زائر الموقع';
+        const displayProj = r.project || r.service || '—';
+        const displayMsg = r.message || '';
+        const starsNum = Number(r.rating || 5);
+        const isApproved = r.status === 'approved';
+
+        if (!isApproved) {
+          pCount++;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(displayName)}</strong></td>
+            <td style="font-size:0.78rem; color:#475569;">${escapeHtml(displayProj)}</td>
+            <td>⭐ ${starsNum}</td>
+            <td style="max-width:340px; line-height:1.5;">${escapeHtml(displayMsg)}</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button class="btn-approve" onclick="approveWebifyReview('${escapeHtml(r.id)}')" style="margin-left:4px;">اعتماد</button>
+              <button class="btn-reject" onclick="deleteWebifyReview('${escapeHtml(r.id)}')">حذف</button>
+            </td>
+          `;
+          pendBody.appendChild(tr);
+        } else {
+          aCount++;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(displayName)}</strong></td>
+            <td style="font-size:0.78rem; color:#475569;">${escapeHtml(displayProj)}</td>
+            <td>⭐ ${starsNum}</td>
+            <td style="max-width:340px; line-height:1.5;">${escapeHtml(displayMsg)}</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button class="btn-warn" onclick="hideWebifyReview('${escapeHtml(r.id)}')" style="margin-left:4px;">إخفاء</button>
+              <button class="btn-reject" onclick="deleteWebifyReview('${escapeHtml(r.id)}')">حذف</button>
+            </td>
+          `;
+          appBody.appendChild(tr);
+        }
+      });
+
+      if (countBadge) {
+        countBadge.textContent = pCount > 0 ? `${pCount} جديد` : String(aCount);
+      }
+      if (noPend) noPend.style.display = pCount === 0 ? 'block' : 'none';
+      if (noApp) noApp.style.display = aCount === 0 ? 'block' : 'none';
+    }
+
+    document.getElementById('addWebifyReviewForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('wrClient').value.trim();
+      const project = document.getElementById('wrService').value.trim();
+      const rating = Number(document.getElementById('wrRating').value) || 5;
+      const message = document.getElementById('wrMessage').value.trim();
+      if (message.length < 2) return;
+
+      const btn = document.getElementById('submitWrBtn');
+      btn.disabled = true; btn.textContent = 'جارٍ النشر...';
+      try {
+        await addDoc(collection(db, "webifyReviews"), {
+          name,
+          project,
+          rating,
+          message,
+          status: "approved",
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        alert('✓ تم نشر الرأي بنجاح وسيظهر فوراً في موقع Webify Solutions!');
+        await loadWebifyReviews();
+      } catch (err) {
+        alert('تعذر الحفظ (تأكدي من نشر firestore.rules الجديدة): ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'نشر الرأي في موقع Webify الآن';
+      }
+    });
+
+    window.approveWebifyReview = async function(id) {
+      await updateDoc(doc(db, "webifyReviews", id), { status: "approved" });
+      await loadWebifyReviews();
+    };
+
+    window.hideWebifyReview = async function(id) {
+      await updateDoc(doc(db, "webifyReviews", id), { status: "pending" });
+      await loadWebifyReviews();
+    };
+
+    window.deleteWebifyReview = async function(id) {
+      if (!confirm('هل أنتِ متأكدة من حذف هذا الرأي؟')) return;
+      await deleteDoc(doc(db, "webifyReviews", id));
+      await loadWebifyReviews();
     };
   </script>
 </body>

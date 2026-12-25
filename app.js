@@ -1533,6 +1533,7 @@ function renderWorkers(workers) {
   const urlRegex = /((?:https?:\/\/|www\.|(?:m\.|web\.)?(?:facebook|instagram|tiktok|youtube|linkedin)\.com\/|fb\.com\/|youtu\.be\/)[^\s)]+)/i;
 
   workersList.innerHTML = visibleSlice.map(worker => {
+    const iconEmoji = getProfessionIcon(worker);
     const cleanPhone1 = (worker.phone || '').replace(/[^0-9]/g, '');
     const cleanPhone2 = (worker.phone2 || '').replace(/[^0-9]/g, '');
     const p1Call = worker.phone1Call !== undefined ? worker.phone1Call : Boolean(cleanPhone1);
@@ -1543,7 +1544,6 @@ function renderWorkers(workers) {
     const hasAnyCall = (cleanPhone1 && p1Call) || (cleanPhone2 && p2Call);
     const hasAnyWa = (cleanPhone1 && p1Wa) || (cleanPhone2 && p2Wa);
 
-    const iconEmoji = getProfessionIcon(worker);
     const ratingCount = Number(worker.ratingsCount) || 0;
     const ratingVal = Number(worker.rating || 0).toFixed(1);
     const ratingBadgeHtml = ratingCount > 0
@@ -1553,13 +1553,11 @@ function renderWorkers(workers) {
     const isFav = favs.includes(worker.id);
     const rawArea = (worker.area || '').trim();
     const displayArea = (!rawArea || rawArea === 'لا يوجد' || rawArea === 'لايوجد') ? t('default_area') : areaLabel(rawArea);
-    const cleanBio = (worker.bio || '').replace(urlRegex, '').replace(/\(\s*\)/g, '').replace(/[\s()]+$/g, '').trim();
-    const displayBio = cleanBio ? commonLabel(cleanBio) : t('default_bio');
 
-    const badges = [];
+    const badges = [ratingBadgeHtml];
     if (worker._proxBadge) badges.push(worker._proxBadge);
-    if (worker.isEmergency && badges.length < 2) badges.push(`<span class="wc-badge badge-emg">${escapeHtml(t('badge_emergency'))}</span>`);
-    if (worker.acceptsWallet && badges.length < 2) badges.push(`<span class="wc-badge badge-wallet">${escapeHtml(t('badge_wallet'))}</span>`);
+    if (worker.isEmergency && badges.length < 3) badges.push(`<span class="wc-badge badge-emg">${escapeHtml(t('badge_emergency'))}</span>`);
+    if (worker.acceptsWallet && badges.length < 3) badges.push(`<span class="wc-badge badge-wallet">${escapeHtml(t('badge_wallet'))}</span>`);
 
     return `
       <article class="worker-card" data-wid="${escapeHtml(worker.id)}">
@@ -1569,8 +1567,7 @@ function renderWorkers(workers) {
             <div class="wc-title-wrap">
               <h3 class="wc-name" dir="auto" title="${escapeHtml(nameLabel(worker.name))}">${escapeHtml(nameLabel(worker.name))}</h3>
               <div class="wc-sub-meta">
-                <span class="wc-job-text">${escapeHtml(catLabel(worker.job || ''))}</span>
-                ${ratingBadgeHtml}
+                <span class="wc-job-text" title="${escapeHtml(catLabel(worker.job || ''))}">${escapeHtml(catLabel(worker.job || ''))}</span>
               </div>
             </div>
           </div>
@@ -1590,10 +1587,8 @@ function renderWorkers(workers) {
             <i class="fa-solid fa-location-dot" style="color:#e63946; flex-shrink:0;"></i>
             <span>${escapeHtml(displayArea)}</span>
           </div>
-          ${badges.length ? `<div class="wc-badges-row">${badges.join('')}</div>` : ''}
+          <div class="wc-badges-row">${badges.join('')}</div>
         </div>
-
-        <div class="worker-bio-line" dir="auto">${escapeHtml(displayBio)}</div>
 
         <div class="wc-actions">
           <button type="button" class="wc-btn wc-btn-call" data-act="call" ${hasAnyCall ? '' : 'disabled'}>

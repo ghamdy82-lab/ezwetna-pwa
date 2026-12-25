@@ -23,6 +23,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /webifyReviews/{reviewId} {
+      allow read: if resource.data.status == "approved" || isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.status == "pending"
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 2
+        && request.resource.data.message.size() <= 600
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
+        && (!('project' in request.resource.data) || (request.resource.data.project is string && request.resource.data.project.size() <= 100))
+      );
+      allow update, delete: if isAdmin();
+    }
+
     match /workers/{workerId} {
       allow read: if resource.data.status == "approved" || isAdmin();
       allow create: if isAdmin() || (
